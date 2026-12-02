@@ -19,6 +19,7 @@ const REFRESH_TOKEN_KEY = "isj_refresh_token";
 const DEVICE_ID_KEY = "isj_device_id";
 const SESSION_ID_KEY = "isj_session_id";
 const PERSISTENT_PREF_KEY = "isj_remember_device";
+const CACHED_USER_KEY = "isj_cached_user_profile";
 
 export function getOrCreateDeviceId(): string {
   try {
@@ -62,8 +63,28 @@ export function getStoredDeviceSessionToken(): string | null {
   }
 }
 
+export function getStoredCachedUser(): User | null {
+  try {
+    const raw =
+      localStorage.getItem(CACHED_USER_KEY) ||
+      sessionStorage.getItem(CACHED_USER_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed === "object" && parsed.id && parsed.email) {
+      return parsed as User;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 export function hasStoredSessionCandidate(): boolean {
-  return Boolean(getStoredAccessToken() || getStoredDeviceSessionToken());
+  return Boolean(
+    getStoredAccessToken() ||
+      getStoredDeviceSessionToken() ||
+      getStoredCachedUser()
+  );
 }
 
 export function saveClientAuthSession(params: {
@@ -72,6 +93,7 @@ export function saveClientAuthSession(params: {
   refreshToken?: string;
   deviceId?: string;
   sessionId?: string;
+  user?: User | null;
   rememberMe?: boolean;
 }): void {
   try {
@@ -101,6 +123,11 @@ export function saveClientAuthSession(params: {
       secondaryStore.removeItem(DEVICE_SESSION_KEY);
       secondaryStore.removeItem(REFRESH_TOKEN_KEY);
     }
+    if (params.user && params.user.id) {
+      const serializedUser = JSON.stringify(params.user);
+      primaryStore.setItem(CACHED_USER_KEY, serializedUser);
+      secondaryStore.removeItem(CACHED_USER_KEY);
+    }
   } catch {
     // Ignore storage quota errors
   }
@@ -112,10 +139,12 @@ export function clearClientAuthSession(): void {
     localStorage.removeItem(DEVICE_SESSION_KEY);
     localStorage.removeItem(REFRESH_TOKEN_KEY);
     localStorage.removeItem(SESSION_ID_KEY);
+    localStorage.removeItem(CACHED_USER_KEY);
     sessionStorage.removeItem(AUTH_TOKEN_KEY);
     sessionStorage.removeItem(DEVICE_SESSION_KEY);
     sessionStorage.removeItem(REFRESH_TOKEN_KEY);
     sessionStorage.removeItem(SESSION_ID_KEY);
+    sessionStorage.removeItem(CACHED_USER_KEY);
   } catch {
     // Ignore storage errors
   }
@@ -293,6 +322,7 @@ export async function loginApi(
     deviceSessionToken: data.deviceSessionToken || data.refreshToken,
     deviceId: data.deviceId || deviceId,
     sessionId: data.sessionId,
+    user: data.user,
     rememberMe,
   });
   return data;
@@ -394,6 +424,7 @@ export async function registerApi(
     deviceSessionToken: data.deviceSessionToken || data.refreshToken,
     deviceId: data.deviceId || deviceId,
     sessionId: data.sessionId,
+    user: data.user,
     rememberMe,
   });
   return data;
@@ -418,10 +449,7 @@ export async function refreshSessionApi(): Promise<User | null> {
     });
     syncRotatedTokensFromHeaders(res);
     if (!res.ok) {
-      if (res.status === 401) {
-        clearClientAuthSession();
-      }
-      return null;
+      return getStoredCachedUser();
     }
     const data = await parseJsonResponse<{
       token: string;
@@ -438,12 +466,13 @@ export async function refreshSessionApi(): Promise<User | null> {
         deviceSessionToken: data.deviceSessionToken || data.refreshToken,
         deviceId: data.deviceId || deviceId,
         sessionId: data.sessionId,
+        user: data.user,
       });
       return data.user;
     }
-    return null;
+    return getStoredCachedUser();
   } catch {
-    return null;
+    return getStoredCachedUser();
   }
 }
 
@@ -463,15 +492,16 @@ export async function getMeApi(): Promise<User | null> {
         deviceId?: string;
         sessionId?: string;
       }>(res, "Erreur session");
-      if (data?.token || data?.deviceSessionToken) {
+      if (data?.user) {
         saveClientAuthSession({
           token: data.token,
           deviceSessionToken: data.deviceSessionToken,
           deviceId: data.deviceId,
           sessionId: data.sessionId,
+          user: data.user,
         });
+        return data.user as User;
       }
-      return data?.user ? (data.user as User) : null;
     }
 
     // Si /api/auth/me renvoie 401 mais qu'un jeton de session persistant est disponible, tenter une rotation explicite
@@ -480,12 +510,10 @@ export async function getMeApi(): Promise<User | null> {
       if (refreshedUser) return refreshedUser;
     }
 
-    if (res.status === 401) {
-      clearClientAuthSession();
-    }
-    return null;
+    // Conserve la session utilisateur locale si elle n'a pas été explicitement révoquée par l'utilisateur
+    return getStoredCachedUser();
   } catch {
-    return null;
+    return getStoredCachedUser();
   }
 }
 

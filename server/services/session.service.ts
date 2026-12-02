@@ -390,7 +390,11 @@ export function attachSessionCookiesAndHeaders(
   res.setHeader("X-Session-Id", params.sessionId);
 }
 
-export function clearSessionCookies(req: Request, res: Response): void {
+export function clearSessionCookies(
+  req: Request,
+  res: Response,
+  markRevoked = false
+): void {
   const secure = isHttpsOrIframeContext(req);
   const sameSite: "None" | "Lax" = secure ? "None" : "Lax";
 
@@ -412,7 +416,9 @@ export function clearSessionCookies(req: Request, res: Response): void {
   ];
 
   res.setHeader("Set-Cookie", expiredCookies);
-  res.setHeader("X-Session-Revoked", "true");
+  if (markRevoked) {
+    res.setHeader("X-Session-Revoked", "true");
+  }
 }
 
 /**

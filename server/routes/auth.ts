@@ -613,7 +613,7 @@ router.post(
     // Révoque strictement la session de l'appareil actuel côté serveur
     await revokeCurrentDeviceSession(req, userId, sessionId);
     // Supprime les cookies d'authentification HttpOnly sur cet appareil
-    clearSessionCookies(req, res);
+    clearSessionCookies(req, res, true);
 
     if (userId) {
       const user = await prisma.user.findUnique({ where: { id: userId } }).catch(() => null);
@@ -709,7 +709,7 @@ router.delete(
     await revokeDeviceSessionById(req.user!.id, targetSessionId);
     const isCurrent = req.tokenPayload?.sessionId === targetSessionId;
     if (isCurrent) {
-      clearSessionCookies(req, res);
+      clearSessionCookies(req, res, true);
     }
     res.json({
       revokedSessionId: targetSessionId,
@@ -729,7 +729,7 @@ router.post(
     const currentSessionId = keepCurrent ? req.tokenPayload?.sessionId : undefined;
     const revokedCount = await revokeAllUserSessions(req.user!.id, currentSessionId);
     if (!keepCurrent) {
-      clearSessionCookies(req, res);
+      clearSessionCookies(req, res, true);
     }
     res.json({
       revokedCount,

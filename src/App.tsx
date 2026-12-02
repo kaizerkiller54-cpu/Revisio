@@ -16,6 +16,7 @@ import {
   clearClientAuthSession,
   saveClientAuthSession,
   hasStoredSessionCandidate,
+  getStoredCachedUser,
   getAuthHeader,
 } from "./lib/api";
 import { Navbar } from "./components/Navbar";
@@ -49,8 +50,27 @@ function updateMatieresCounts(mats: MatiereModel[], docs: DocumentModel[]): Mati
 }
 
 export default function App() {
-  const [user, setUser] = useState<User | null>(null);
-  const [activeTab, setActiveTab] = useState<string>("home");
+  const [user, setUser] = useState<User | null>(() => getStoredCachedUser());
+  const [activeTab, setActiveTab] = useState<string>(() => {
+    try {
+      const savedTab = sessionStorage.getItem("revisio_active_tab");
+      const cachedUser = getStoredCachedUser();
+      if (savedTab && savedTab !== "login" && savedTab !== "register") {
+        if (
+          (savedTab === "admin-dashboard" || savedTab === "admin-documents") &&
+          cachedUser?.role !== "Administrateur" &&
+          cachedUser?.role !== "SuperAdministrateur"
+        ) {
+          return "home";
+        }
+        if (savedTab === "super-admin-audit" && cachedUser?.role !== "SuperAdministrateur") {
+          return "home";
+        }
+        return savedTab;
+      }
+    } catch {}
+    return "home";
+  });
   const [authNotice, setAuthNotice] = useState<string | null>(null);
   const [theme, setTheme] = useState<"light" | "dark" | "system">(() => {
     const saved = localStorage.getItem("isj_app_theme");
@@ -76,6 +96,14 @@ export default function App() {
   const [dataLoadError, setDataLoadError] = useState(false);
   const [consentReminderKey, setConsentReminderKey] = useState(0);
 
+  useEffect(() => {
+    try {
+      if (activeTab && activeTab !== "login" && activeTab !== "register") {
+        sessionStorage.setItem("revisio_active_tab", activeTab);
+      }
+    } catch {}
+  }, [activeTab]);
+
   // Load initial datasets from API (real Supabase database)
   const loadData = async (showProgress = false) => {
     if (showProgress && !isLoading) {
@@ -83,19 +111,25 @@ export default function App() {
     }
     try {
       const me = await getMeApi().catch(() => null);
+      const effectiveUser = me || user || getStoredCachedUser();
       if (me) {
         setUser(me);
-      } else {
+        saveClientAuthSession({ user: me });
+      } else if (!hasStoredSessionCandidate()) {
         setUser(null);
       }
 
-      const isAdminRole = me?.role === "Administrateur" || me?.role === "SuperAdministrateur";
+      const isAdminRole =
+        effectiveUser?.role === "Administrateur" ||
+        effectiveUser?.role === "SuperAdministrateur";
       const [docsData, subjectsData, contribsData, statsData, hiddenData] = await Promise.all([
         getDocumentsApi().catch(() => []),
         getSubjectsApi().catch(() => []),
         getContributionsApi().catch(() => []),
         isAdminRole ? getAdminStatsApi().catch(() => null) : Promise.resolve(null),
-        me?.role === "SuperAdministrateur" ? getHiddenDocumentsApi().catch(() => []) : Promise.resolve([]),
+        effectiveUser?.role === "SuperAdministrateur"
+          ? getHiddenDocumentsApi().catch(() => [])
+          : Promise.resolve([]),
       ]);
 
       const fetchedDocs = Array.isArray(docsData) ? docsData : [];
@@ -172,8 +206,9 @@ export default function App() {
       const verifiedUser = await getMeApi().catch(() => null);
       if (verifiedUser) {
         setUser(verifiedUser);
-      } else if (user) {
-        // La session de cet appareil a expiré ou a été révoquée côté serveur
+        saveClientAuthSession({ user: verifiedUser });
+      } else if (!hasStoredSessionCandidate()) {
+        // Uniquement si la session a été explicitement révoquée
         setUser(null);
         setFavorites([]);
       }
@@ -578,7 +613,10 @@ export default function App() {
                 user={user}
                 currentTheme={theme}
                 onChangeTheme={handleThemeChange}
-                onUpdateUser={(updated) => setUser(updated)}
+                onUpdateUser={(updated) => {
+                  setUser(updated);
+                  saveClientAuthSession({ user: updated });
+                }}
                 onNavigateToRegister={() => setActiveTab("register")}
                 onNavigateToLogin={() => setActiveTab("login")}
                 onNavigateToFavorites={() => handleNavigate("favorites")}
@@ -595,9 +633,7 @@ export default function App() {
               <LoginView
                 onLoginSuccess={(loggedUser, token) => {
                   setUser(loggedUser);
-                  if (token) {
-                    saveClientAuthSession({ token });
-                  }
+                  saveClientAuthSession({ token, user: loggedUser });
                   if (typeof Notification !== "undefined" && Notification.permission === "default") {
                     Notification.requestPermission().catch(() => undefined);
                   }
@@ -618,9 +654,7 @@ export default function App() {
               <RegisterView
                 onRegisterSuccess={(registeredUser, token) => {
                   setUser(registeredUser);
-                  if (token) {
-                    saveClientAuthSession({ token });
-                  }
+                  saveClientAuthSession({ token, user: registeredUser });
                   if (typeof Notification !== "undefined" && Notification.permission === "default") {
                     Notification.requestPermission().catch(() => undefined);
                   }

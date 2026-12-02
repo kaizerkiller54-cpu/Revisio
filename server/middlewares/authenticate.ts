@@ -62,13 +62,11 @@ export async function authenticateJWT(req: Request, res: Response, next: NextFun
     }
 
     if (!payload) {
-      clearSessionCookies(req, res);
       return next(unauthorized("Session expirée ou non authentifiée."));
     }
 
     const user = await prisma.user.findUnique({ where: { id: payload.userId } });
     if (!user) {
-      clearSessionCookies(req, res);
       return next(unauthorized("Compte introuvable ou supprimé."));
     }
 
