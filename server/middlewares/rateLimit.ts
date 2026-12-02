@@ -38,7 +38,7 @@ export const authRateLimiter = buildLimiter({
 
 export const downloadRateLimiter = buildLimiter({
   windowMs: 60 * 1000,
-  max: 30,
+  max: 120,
   standardHeaders: true,
   legacyHeaders: false,
   message: { message: "Trop de téléchargements. Réessayez dans une minute." },

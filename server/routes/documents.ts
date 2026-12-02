@@ -11,7 +11,11 @@ import { validate } from "../middlewares/validate";
 import { downloadRateLimiter, searchRateLimiter, suggestRateLimiter } from "../middlewares/rateLimit";
 import { logUserActivity } from "../services/activity.service";
 import { logAdminAction } from "../services/audit.service";
-import { deleteStorageFileByUrl, isSupabaseStorageUrl, resolvePdfUrl, supabaseAdmin } from "../services/supabase";
+import {
+  deleteStorageFileByUrl,
+  downloadPdfBufferWithFallback,
+  resolvePdfUrl,
+} from "../services/supabase";
 import { stampPdf } from "../services/pdf-watermark.service";
 import { ensureSearchIndexes, searchDocuments, suggestDocuments } from "../services/search.service";
 
@@ -190,18 +194,6 @@ function isAdminUser(user: { role: string } | undefined): boolean {
 
 const MAX_DOWNLOAD_BYTES = 25 * 1024 * 1024;
 
-async function loadDocumentPdf(url: string): Promise<Buffer> {
-  if (isSupabaseStorageUrl(url)) {
-    const storagePath = url.split(`/storage/v1/object/public/epreuves/`)[1];
-    if (!storagePath) throw notFound("Fichier épreuve introuvable.");
-    const { data } = await supabaseAdmin.storage.from("epreuves").download(storagePath);
-    if (!data) throw notFound("Fichier épreuve introuvable.");
-    return Buffer.from(await data.arrayBuffer());
-  }
-
-  throw notFound("Fichier épreuve introuvable.");
-}
-
 function isPdfBuffer(buffer: Buffer): boolean {
   // Certains PDF valides contiennent des octets de tête avant "%PDF-"
   // (BOM, commentaires). On tolère jusqu'à 1024 octets de préambule.
@@ -220,10 +212,17 @@ router.get(
   downloadRateLimiter,
   validate(uuidParam, "params"),
   asyncHandler(async (req, res) => {
-    const doc = await prisma.document.findUnique({ where: { id: req.params.id } });
+    const doc = await prisma.document.findUnique({ where: { id: req.params.id }, include: { matiere: true } });
     const canPreviewHidden = req.user?.role === "SuperAdministrateur" || req.user?.role === "Administrateur";
     if (!doc || ((!doc.visible || doc.statut !== "Publie") && !canPreviewHidden)) throw notFound("Épreuve non trouvée.");
-    const buffer = await loadDocumentPdf(doc.fichierUrl);
+    const buffer = await downloadPdfBufferWithFallback({
+      urls: [doc.fichierUrl],
+      title: doc.titre,
+      fileName: doc.fichierNom,
+      matiere: (doc as any).matiere?.nom,
+      typeEpreuve: doc.typeEpreuve,
+      anneeAcademique: doc.anneeAcademique,
+    });
     if (!isPdfBuffer(buffer) || buffer.length > MAX_DOWNLOAD_BYTES) throw notFound("Fichier épreuve introuvable.");
     const stamped = Buffer.from(await stampPdf(buffer));
     res.setHeader("Content-Type", "application/pdf");
@@ -255,7 +254,14 @@ router.get(
     const fileName = doc.fichierNom || `${doc.titre}.pdf`;
     const safeName = fileName.replace(/[^\w.\-éèêëàâîïôûùçÉÈÊËÀÂÎÏÔÛÙÇ]+/g, "_").slice(0, 180) || "epreuve.pdf";
 
-    const buffer = await loadDocumentPdf(doc.fichierUrl);
+    const buffer = await downloadPdfBufferWithFallback({
+      urls: [doc.fichierUrl],
+      title: doc.titre,
+      fileName: doc.fichierNom,
+      matiere: (doc as any).matiere?.nom,
+      typeEpreuve: doc.typeEpreuve,
+      anneeAcademique: doc.anneeAcademique,
+    });
 
     if (!isPdfBuffer(buffer) || buffer.length > MAX_DOWNLOAD_BYTES) {
       throw notFound("Fichier épreuve introuvable.");

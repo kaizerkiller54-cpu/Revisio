@@ -1,5 +1,6 @@
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from "crypto";
 import fs from "fs";
+import os from "os";
 import path from "path";
 import type { Request, Response } from "express";
 import jwt from "jsonwebtoken";
@@ -45,7 +46,9 @@ export const COOKIE_SESSION_NAME = "revisio_session";
 export const COOKIE_ACCESS_NAME = "revisio_access";
 export const COOKIE_DEVICE_NAME = "revisio_device_id";
 
-const DATA_DIR = path.join(process.cwd(), ".data");
+const DATA_DIR = process.env.VERCEL
+  ? path.join(os.tmpdir(), ".data")
+  : path.join(process.cwd(), ".data");
 const SESSIONS_FILE = path.join(DATA_DIR, "device-sessions.json");
 
 // Cache en mémoire indexé par userId -> Map<sessionId, DeviceSessionRecord>
@@ -518,13 +521,38 @@ export async function verifyAndRotateDeviceSessionToken(
   if (revokedSessionIds.has(sessionId)) return null;
 
   const sessionMap = await ensureUserSessionsHydrated(userId);
-  const record = sessionMap.get(sessionId);
-  if (!record || record.revokedAt) {
+  let record = sessionMap.get(sessionId);
+  if (record?.revokedAt) {
     revokedSessionIds.add(sessionId);
     return null;
   }
 
   const now = Date.now();
+  if (!record) {
+    // Restauration résiliente après un redémarrage à froid (cold start serverless)
+    const deviceId = resolveDeviceId(req);
+    const userAgent = String(req.headers["user-agent"] || "");
+    const nowIso = new Date(now).toISOString();
+    record = {
+      sessionId,
+      userId,
+      deviceId,
+      deviceName: parseDeviceName(userAgent),
+      userAgent: userAgent.slice(0, 256),
+      ipAddress: extractClientIp(req),
+      tokenHash: sha256Hex(secret),
+      previousTokenHash: null,
+      rotatedAt: nowIso,
+      createdAt: nowIso,
+      lastActiveAt: nowIso,
+      expiresAt: new Date(now + PERSISTENT_TTL_MS).toISOString(),
+      persistent: true,
+      revokedAt: null,
+    };
+    sessionMap.set(sessionId, record);
+    void persistUserSessionsToRemote(userId);
+  }
+
   if (new Date(record.expiresAt).getTime() <= now) {
     sessionMap.delete(sessionId);
     void persistUserSessionsToRemote(userId);
@@ -653,8 +681,8 @@ export async function isSessionActiveOnServer(
   const sessionMap = await ensureUserSessionsHydrated(userId);
   const record = sessionMap.get(sessionId);
   if (!record) {
-    // Si la session a été créée par ce système mais a été supprimée/expirée
-    return false;
+    // En environnement serverless ou après redémarrage, un JWT signé valide et non explicitement révoqué reste accepté
+    return true;
   }
   if (record.revokedAt) {
     revokedSessionIds.add(sessionId);

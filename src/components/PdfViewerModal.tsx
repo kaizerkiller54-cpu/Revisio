@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { DocumentModel } from "../types";
-import { getAuthHeader } from "../lib/api";
+import { getAuthHeader, getStoredDeviceSessionToken, refreshSessionApi } from "../lib/api";
 import {
   X,
   Download,
@@ -132,12 +132,22 @@ export const PdfViewerModal: React.FC<PdfViewerModalProps> = ({
       ? `/api/contributions/${doc.id}/preview`
       : `/api/documents/${doc.id}/preview`;
 
-    fetch(previewEndpoint, {
-      credentials: "include",
-      headers: { ...getAuthHeader() },
-      signal: controller.signal,
-    })
-      .then(async (response) => {
+    const doPreviewFetch = () =>
+      fetch(previewEndpoint, {
+        credentials: "include",
+        headers: { ...getAuthHeader() },
+        signal: controller.signal,
+      });
+
+    doPreviewFetch()
+      .then(async (initialResponse) => {
+        let response = initialResponse;
+        if (response.status === 401 && getStoredDeviceSessionToken()) {
+          const refreshed = await refreshSessionApi();
+          if (refreshed && !controller.signal.aborted) {
+            response = await doPreviewFetch();
+          }
+        }
         if (!response.ok) {
           const payload = await response.json().catch(() => null);
           throw new Error(payload?.message || `Erreur HTTP ${response.status}`);

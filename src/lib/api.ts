@@ -686,28 +686,52 @@ export async function suggestDocumentsApi(q: string, limit = 6): Promise<SearchS
 }
 
 export async function downloadDocumentFileApi(
-  id: string
-): Promise<{ blob: Blob; filename: string; telechargementsCount?: number } | null> {
-  try {
-    const res = await fetch(`/api/documents/${id}/download`, {
+  id: string,
+  options?: { isContribution?: boolean }
+): Promise<{ blob: Blob; filename: string; telechargementsCount?: number }> {
+  const endpoint = options?.isContribution
+    ? `/api/contributions/${id}/download`
+    : `/api/documents/${id}/download`;
+
+  const doFetch = () =>
+    fetch(endpoint, {
       credentials: "include",
       headers: { ...getAuthHeader() },
     });
-    syncRotatedTokensFromHeaders(res);
-    if (!res.ok) return null;
-    const blob = await res.blob();
-    const disposition = res.headers.get("Content-Disposition") ?? "";
-    const match = /filename\*=UTF-8''([^;]+)/i.exec(disposition) ?? /filename="?([^";]+)"?/i.exec(disposition);
-    const countHeader = res.headers.get("X-Document-Downloads-Count");
-    const parsedCount = countHeader !== null ? Number(countHeader) : NaN;
-    return {
-      blob,
-      filename: match ? decodeURIComponent(match[1]) : "epreuve.pdf",
-      telechargementsCount: Number.isFinite(parsedCount) ? parsedCount : undefined,
-    };
-  } catch {
-    return null;
+
+  let res = await doFetch();
+
+  if (res.status === 401 && getStoredDeviceSessionToken()) {
+    const refreshed = await refreshSessionApi();
+    if (refreshed) {
+      res = await doFetch();
+    }
   }
+
+  syncRotatedTokensFromHeaders(res);
+
+  if (!res.ok) {
+    let errMsg = "Impossible de récupérer le document. Veuillez vérifier votre connexion et réessayer.";
+    try {
+      const errJson = await res.json();
+      if (errJson?.message) errMsg = errJson.message;
+    } catch {
+      // Ignore JSON parse error
+    }
+    throw new Error(errMsg);
+  }
+
+  const blob = await res.blob();
+  const disposition = res.headers.get("Content-Disposition") ?? "";
+  const match =
+    /filename\*=UTF-8''([^;]+)/i.exec(disposition) ?? /filename="?([^";]+)"?/i.exec(disposition);
+  const countHeader = res.headers.get("X-Document-Downloads-Count");
+  const parsedCount = countHeader !== null ? Number(countHeader) : NaN;
+  return {
+    blob,
+    filename: match ? decodeURIComponent(match[1]) : "epreuve.pdf",
+    telechargementsCount: Number.isFinite(parsedCount) ? parsedCount : undefined,
+  };
 }
 
 export async function getDocumentByIdApi(id: string): Promise<DocumentModel> {

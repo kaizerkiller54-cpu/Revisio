@@ -317,16 +317,9 @@ export default function App() {
     });
 
     try {
-      const result = await downloadDocumentFileApi(doc.id);
-      if (!result) {
-        setDownloadToast({
-          id: doc.id,
-          title: doc.titre,
-          status: "error",
-          error: "Impossible de récupérer le document. Veuillez vérifier votre connexion et réessayer.",
-        });
-        return;
-      }
+      const result = await downloadDocumentFileApi(doc.id, {
+        isContribution: Boolean(doc.isContributionPreview),
+      });
 
       const filename = result.filename || doc.fichierNom || `${doc.titre}.pdf`;
       const url = URL.createObjectURL(result.blob);

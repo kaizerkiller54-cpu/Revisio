@@ -8,7 +8,12 @@ import { authenticateJWT } from "../middlewares/authenticate";
 import { requireRole } from "../middlewares/authorize";
 import { validate } from "../middlewares/validate";
 import { uploadPdf } from "../config/upload";
-import { deleteStorageFileByUrl, isSupabaseStorageUrl, resolvePdfUrl, supabaseAdmin, uploadPdfBuffer } from "../services/supabase";
+import {
+  deleteStorageFileByUrl,
+  downloadPdfBufferWithFallback,
+  resolvePdfUrl,
+  uploadPdfBuffer,
+} from "../services/supabase";
 import { logUserActivity } from "../services/activity.service";
 import { logAdminAction } from "../services/audit.service";
 import { createNotification } from "../services/notification.service";
@@ -18,6 +23,11 @@ const router = Router();
 
 const uuidParam = z.object({ id: z.string().uuid("Identifiant invalide.") });
 const MAX_PREVIEW_BYTES = 25 * 1024 * 1024;
+
+function buildAttachmentHeader(safeName: string): string {
+  const asciiName = safeName.replace(/[^\x00-\x7F]/g, "_").replace(/["\\]/g, "_") || "epreuve.pdf";
+  return `attachment; filename="${asciiName}"; filename*=UTF-8''${encodeURIComponent(safeName)}`;
+}
 
 const submitSchema = z.object({
   anneeAcademique: z.string().max(20).optional(),
@@ -41,48 +51,67 @@ const approveSchema = z.object({
   anneeAcademique: z.string().min(4, "L'année académique est requise.").max(20),
 });
 
+async function loadAndStampContributionPdf(req: express.Request) {
+  const contribution = await prisma.contribution.findUnique({
+    where: { id: req.params.id },
+    include: { document: true },
+  });
+  if (
+    !contribution ||
+    (contribution.utilisateurId !== req.user!.id &&
+      !["Administrateur", "SuperAdministrateur"].includes(req.user!.role))
+  ) {
+    throw notFound("Contribution introuvable.");
+  }
+  if (
+    contribution.document?.visible === false &&
+    !["Administrateur", "SuperAdministrateur"].includes(req.user!.role)
+  ) {
+    throw notFound("Épreuve masquée.");
+  }
+
+  const buffer = await downloadPdfBufferWithFallback({
+    urls: [contribution.fichierUrl, contribution.document?.fichierUrl],
+    title: contribution.titre || contribution.fichierNom,
+    fileName: contribution.fichierNom,
+    matiere: contribution.matiere,
+    typeEpreuve: contribution.typeEpreuve,
+    anneeAcademique: contribution.anneeAcademique,
+  });
+
+  if (buffer.length > MAX_PREVIEW_BYTES || !buffer.subarray(0, 1029).includes(Buffer.from("%PDF-"))) {
+    throw notFound("Fichier introuvable.");
+  }
+  const stamped = Buffer.from(await stampPdf(buffer));
+  const rawName = contribution.fichierNom || `${contribution.titre || "epreuve"}.pdf`;
+  const safeName =
+    rawName.replace(/[^\w.\-éèêëàâîïôûùçÉÈÊËÀÂÎÏÔÛÙÇ]+/g, "_").slice(0, 180) || "epreuve.pdf";
+  return { stamped, safeName };
+}
+
 router.get(
   "/:id/preview",
   authenticateJWT,
   validate(uuidParam, "params"),
   asyncHandler(async (req, res) => {
-    const contribution = await prisma.contribution.findUnique({
-      where: { id: req.params.id },
-      include: { document: true },
-    });
-    if (!contribution || (contribution.utilisateurId !== req.user!.id && !["Administrateur", "SuperAdministrateur"].includes(req.user!.role))) {
-      throw notFound("Contribution introuvable.");
-    }
-    if (
-      contribution.document?.visible === false &&
-      !["Administrateur", "SuperAdministrateur"].includes(req.user!.role)
-    ) {
-      throw notFound("Épreuve masquée.");
-    }
-    const candidateUrls = [
-      contribution.fichierUrl,
-      contribution.document?.fichierUrl,
-    ].filter((u): u is string => Boolean(u && isSupabaseStorageUrl(u)));
-    if (!candidateUrls.length) throw notFound("Fichier introuvable.");
-
-    let data: Blob | null = null;
-    for (const url of candidateUrls) {
-      const storagePath = url.split("/storage/v1/object/public/epreuves/")[1];
-      if (!storagePath) continue;
-      const resDownload = await supabaseAdmin.storage.from("epreuves").download(storagePath);
-      if (resDownload.data) {
-        data = resDownload.data;
-        break;
-      }
-    }
-    if (!data) throw notFound("Fichier introuvable.");
-    const buffer = Buffer.from(await data.arrayBuffer());
-    if (buffer.length > MAX_PREVIEW_BYTES || !buffer.subarray(0, 1029).includes(Buffer.from("%PDF-"))) {
-      throw notFound("Fichier introuvable.");
-    }
-    const stamped = Buffer.from(await stampPdf(buffer));
+    const { stamped } = await loadAndStampContributionPdf(req);
     res.setHeader("Content-Type", "application/pdf");
     res.setHeader("Content-Disposition", "inline");
+    res.setHeader("Content-Length", String(stamped.length));
+    res.setHeader("Cache-Control", "private, no-store");
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.send(stamped);
+  })
+);
+
+router.get(
+  "/:id/download",
+  authenticateJWT,
+  validate(uuidParam, "params"),
+  asyncHandler(async (req, res) => {
+    const { stamped, safeName } = await loadAndStampContributionPdf(req);
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader("Content-Disposition", buildAttachmentHeader(safeName));
     res.setHeader("Content-Length", String(stamped.length));
     res.setHeader("Cache-Control", "private, no-store");
     res.setHeader("X-Content-Type-Options", "nosniff");
