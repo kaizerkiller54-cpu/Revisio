@@ -24,6 +24,7 @@ import { PdfViewerModal } from "./components/PdfViewerModal";
 import { CookieConsent } from "./components/CookieConsent";
 import { DownloadStatusToast, DownloadToastState } from "./components/DownloadStatusToast";
 import { GlobalProgressBar } from "./components/GlobalProgressBar";
+import { PullToRefreshWrapper } from "./components/PullToRefreshWrapper";
 import { HomeView } from "./views/HomeView";
 import { SubjectsView } from "./views/SubjectsView";
 import { ExamsView } from "./views/ExamsView";
@@ -427,8 +428,13 @@ export default function App() {
         />
       )}
 
-      {/* Main Container */}
-      <main className={`flex-1 ${isAuthPage ? "w-full p-0 flex flex-col justify-center" : "max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8"}`}>
+      {/* Main Container with Mobile Pull-to-Refresh */}
+      <PullToRefreshWrapper
+        onRefresh={() => loadData(true)}
+        disabled={isAuthPage || isLoading || Boolean(previewDocument)}
+        isRefreshingExternal={isRefreshingData}
+      >
+        <main className={`flex-1 ${isAuthPage ? "w-full p-0 flex flex-col justify-center" : "max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8"}`}>
         {isLoading ? (
           <div className="flex flex-col items-center justify-center py-24 space-y-4">
             <div className="w-11 h-11 border-4 border-blue-900 dark:border-blue-500 border-t-transparent rounded-full animate-spin" />
@@ -630,7 +636,8 @@ export default function App() {
             </PageTransition>
           </AnimatePresence>
         )}
-      </main>
+        </main>
+      </PullToRefreshWrapper>
 
       {/* Footer - masqué sur les pages d'authentification pour une mise en page épurée sur mobile */}
       {!isAuthPage && <Footer onNavigate={handleNavigate} />}

@@ -161,6 +161,42 @@ export const getAuthHeader = (): Record<string, string> => {
   return headers;
 };
 
+let inFlightSessionRefresh: Promise<User | null> | null = null;
+
+async function ensureRefreshedSessionOnce(): Promise<User | null> {
+  if (!inFlightSessionRefresh) {
+    inFlightSessionRefresh = refreshSessionApi().finally(() => {
+      inFlightSessionRefresh = null;
+    });
+  }
+  return inFlightSessionRefresh;
+}
+
+export async function fetchWithAuthRetry(
+  input: RequestInfo | URL,
+  init?: RequestInit
+): Promise<Response> {
+  const buildInit = (): RequestInit => ({
+    ...init,
+    credentials: "include",
+    headers: {
+      ...(init?.headers || {}),
+      ...getAuthHeader(),
+    },
+  });
+
+  let res = await fetch(input, buildInit());
+
+  if (res.status === 401 && getStoredDeviceSessionToken()) {
+    const refreshed = await ensureRefreshedSessionOnce();
+    if (refreshed) {
+      res = await fetch(input, buildInit());
+    }
+  }
+
+  return res;
+}
+
 async function parseJsonResponse<T = any>(
   res: Response,
   defaultErrorMessage = "Erreur de communication avec le serveur"
@@ -840,10 +876,7 @@ export async function getAuditLogsApi(params?: {
   if (params?.action) query.set("action", params.action);
   if (params?.search) query.set("search", params.search);
 
-  const res = await fetch(`/api/admin/audit-logs?${query.toString()}`, {
-    credentials: "include",
-    headers: { ...getAuthHeader() },
-  });
+  const res = await fetchWithAuthRetry(`/api/admin/audit-logs?${query.toString()}`);
   return parseJsonResponse<AuditLog[]>(res, "Impossible de récupérer le journal d'audit.");
 }
 
@@ -859,18 +892,12 @@ export interface AdminUserDetails {
 }
 
 export async function getUsersApi(): Promise<User[]> {
-  const res = await fetch("/api/admin/users", {
-    credentials: "include",
-    headers: { ...getAuthHeader() },
-  });
+  const res = await fetchWithAuthRetry("/api/admin/users");
   return parseJsonResponse<User[]>(res, "Impossible de récupérer la liste des utilisateurs.");
 }
 
 export async function getUserDetailsApi(userId: string): Promise<AdminUserDetails> {
-  const res = await fetch(`/api/admin/users/${userId}/details`, {
-    credentials: "include",
-    headers: { ...getAuthHeader() },
-  });
+  const res = await fetchWithAuthRetry(`/api/admin/users/${userId}/details`);
   return parseJsonResponse<AdminUserDetails>(res, "Impossible de récupérer les détails de l'utilisateur.");
 }
 
@@ -881,12 +908,10 @@ export async function createAdminUserApi(userData: {
   role?: UserRole;
   telephone?: string | null;
 }): Promise<{ message: string; user: User }> {
-  const res = await fetch("/api/admin/users", {
+  const res = await fetchWithAuthRetry("/api/admin/users", {
     method: "POST",
-    credentials: "include",
     headers: {
       "Content-Type": "application/json",
-      ...getAuthHeader(),
     },
     body: JSON.stringify(userData),
   });
@@ -894,21 +919,17 @@ export async function createAdminUserApi(userData: {
 }
 
 export async function deleteUserApi(userId: string): Promise<{ message: string }> {
-  const res = await fetch(`/api/admin/users/${userId}`, {
+  const res = await fetchWithAuthRetry(`/api/admin/users/${userId}`, {
     method: "DELETE",
-    credentials: "include",
-    headers: { ...getAuthHeader() },
   });
   return parseJsonResponse(res, "Impossible de supprimer le compte.");
 }
 
 export async function updateUserRoleApi(userId: string, role: UserRole): Promise<{ message: string; user: User }> {
-  const res = await fetch(`/api/admin/users/${userId}/role`, {
+  const res = await fetchWithAuthRetry(`/api/admin/users/${userId}/role`, {
     method: "PUT",
-    credentials: "include",
     headers: {
       "Content-Type": "application/json",
-      ...getAuthHeader(),
     },
     body: JSON.stringify({ role }),
   });
@@ -916,10 +937,7 @@ export async function updateUserRoleApi(userId: string, role: UserRole): Promise
 }
 
 export async function getAdminStatsApi(): Promise<DashboardStats> {
-  const res = await fetch("/api/admin/stats", {
-    credentials: "include",
-    headers: { ...getAuthHeader() },
-  });
+  const res = await fetchWithAuthRetry("/api/admin/stats");
   return parseJsonResponse<DashboardStats>(res, "Impossible de charger les statistiques.");
 }
 
@@ -960,10 +978,7 @@ export interface AdminDailyAnalyticsResponse {
 }
 
 export async function getAdminDailyAnalyticsApi(days = 30): Promise<AdminDailyAnalyticsResponse> {
-  const res = await fetch(`/api/admin/daily-analytics?days=${days}`, {
-    credentials: "include",
-    headers: { ...getAuthHeader() },
-  });
+  const res = await fetchWithAuthRetry(`/api/admin/daily-analytics?days=${days}`);
   return parseJsonResponse<AdminDailyAnalyticsResponse>(
     res,
     "Impossible de charger l'évolution quotidienne."
@@ -980,20 +995,22 @@ export interface UserActivityPage {
   counts?: { download: number; submit: number; moderation: number };
 }
 
-const EMPTY_ACTIVITY_PAGE: UserActivityPage = { data: [], total: 0, page: 1, pageSize: 50, totalPages: 0, counts: { download: 0, submit: 0, moderation: 0 } };
+const EMPTY_ACTIVITY_PAGE: UserActivityPage = {
+  data: [],
+  total: 0,
+  page: 1,
+  pageSize: 50,
+  totalPages: 0,
+  counts: { download: 0, submit: 0, moderation: 0 },
+};
 
 export async function getUserActivitiesApi(queryString: string): Promise<UserActivityPage> {
-  try {
-    const res = await fetch(`/api/activities?${queryString}`, {
-      credentials: "include",
-      headers: { ...getAuthHeader() },
-    });
-    if (!res.ok) return EMPTY_ACTIVITY_PAGE;
-    const pageData = await parseJsonResponse<UserActivityPage>(res, "").catch(() => null);
-    return pageData ? { ...EMPTY_ACTIVITY_PAGE, ...pageData } : EMPTY_ACTIVITY_PAGE;
-  } catch {
-    return EMPTY_ACTIVITY_PAGE;
-  }
+  const res = await fetchWithAuthRetry(`/api/activities?${queryString}`);
+  const pageData = await parseJsonResponse<UserActivityPage>(
+    res,
+    "Impossible de charger le journal d'activité."
+  );
+  return pageData ? { ...EMPTY_ACTIVITY_PAGE, ...pageData } : EMPTY_ACTIVITY_PAGE;
 }
 
 export async function logUserActivityApi(activityData: {

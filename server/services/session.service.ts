@@ -111,14 +111,20 @@ function saveSessionsToDisk(): void {
   }
 }
 
-async function ensureUserSessionsHydrated(userId: string): Promise<Map<string, DeviceSessionRecord>> {
+async function ensureUserSessionsHydrated(
+  userId: string,
+  requiredSessionId?: string
+): Promise<Map<string, DeviceSessionRecord>> {
   let map = userSessionsCache.get(userId);
   if (!map) {
     map = new Map<string, DeviceSessionRecord>();
     userSessionsCache.set(userId, map);
   }
 
-  if (hydratedUsers.has(userId) || isMockSupabase) {
+  const needsRemoteCheck =
+    !hydratedUsers.has(userId) || (requiredSessionId !== undefined && !map.has(requiredSessionId));
+
+  if (!needsRemoteCheck || isMockSupabase) {
     return map;
   }
 
@@ -481,8 +487,8 @@ export async function createOrReplaceDeviceSession(
     }
   }
 
-  // Persiste sur disque et synchronise en tâche de fond avec Supabase
-  void persistUserSessionsToRemote(userId);
+  // Persiste sur disque et synchronise immédiatement avec Supabase avant la fin de la fonction serverless
+  await persistUserSessionsToRemote(userId);
 
   const deviceSessionToken = buildRawDeviceSessionToken(userId, sessionId, rawSecret);
   const accessToken = issueSessionBoundAccessToken(userId, sessionId, deviceId);
@@ -520,7 +526,7 @@ export async function verifyAndRotateDeviceSessionToken(
   const { userId, sessionId, secret } = parsed;
   if (revokedSessionIds.has(sessionId)) return null;
 
-  const sessionMap = await ensureUserSessionsHydrated(userId);
+  const sessionMap = await ensureUserSessionsHydrated(userId, sessionId);
   let record = sessionMap.get(sessionId);
   if (record?.revokedAt) {
     revokedSessionIds.add(sessionId);
@@ -550,7 +556,7 @@ export async function verifyAndRotateDeviceSessionToken(
       revokedAt: null,
     };
     sessionMap.set(sessionId, record);
-    void persistUserSessionsToRemote(userId);
+    await persistUserSessionsToRemote(userId);
   }
 
   if (new Date(record.expiresAt).getTime() <= now) {
@@ -616,7 +622,11 @@ export async function verifyAndRotateDeviceSessionToken(
     rotated = true;
   }
 
-  void persistUserSessionsToRemote(userId);
+  if (rotated) {
+    await persistUserSessionsToRemote(userId);
+  } else {
+    void persistUserSessionsToRemote(userId);
+  }
 
   const accessToken = issueSessionBoundAccessToken(userId, sessionId, record.deviceId);
   return {
@@ -678,7 +688,7 @@ export async function isSessionActiveOnServer(
   if (revokedSessionIds.has(sessionId)) {
     return false;
   }
-  const sessionMap = await ensureUserSessionsHydrated(userId);
+  const sessionMap = await ensureUserSessionsHydrated(userId, sessionId);
   const record = sessionMap.get(sessionId);
   if (!record) {
     // En environnement serverless ou après redémarrage, un JWT signé valide et non explicitement révoqué reste accepté

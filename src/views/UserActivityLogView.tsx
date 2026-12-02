@@ -36,6 +36,7 @@ export const UserActivityLogView: React.FC<UserActivityLogViewProps> = ({
   const [totalPages, setTotalPages] = useState(1);
   const [total, setTotal] = useState(0);
   const [counts, setCounts] = useState({ download: 0, submit: 0, moderation: 0 });
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const isSuperAdmin = currentUser?.role === "SuperAdministrateur";
 
@@ -48,6 +49,7 @@ export const UserActivityLogView: React.FC<UserActivityLogViewProps> = ({
   const loadData = async () => {
     try {
       setLoading(true);
+      setErrorMessage(null);
       const params = new URLSearchParams();
       const types = CATEGORY_ACTION_TYPES[actionCategory];
       if (types) params.set("actionTypes", types.join(","));
@@ -60,8 +62,12 @@ export const UserActivityLogView: React.FC<UserActivityLogViewProps> = ({
       setTotal(res.total);
       setTotalPages(res.totalPages);
       setCounts(res.counts ?? { download: 0, submit: 0, moderation: 0 });
-    } catch (err) {
+    } catch (err: any) {
       console.error("Erreur lors du chargement des activités:", err);
+      setErrorMessage(
+        err?.message ||
+          "Votre session a expiré ou n'a pas pu être vérifiée. Veuillez actualiser ou vous reconnecter."
+      );
     } finally {
       setLoading(false);
     }
@@ -69,7 +75,15 @@ export const UserActivityLogView: React.FC<UserActivityLogViewProps> = ({
 
   useEffect(() => {
     loadData();
-  }, [page, actionCategory, searchQuery]);
+  }, [page, actionCategory, searchQuery, currentUser?.id]);
+
+  useEffect(() => {
+    const onPullRefresh = () => {
+      loadData();
+    };
+    window.addEventListener("revisio:pull-to-refresh", onPullRefresh);
+    return () => window.removeEventListener("revisio:pull-to-refresh", onPullRefresh);
+  }, [page, actionCategory, searchQuery, currentUser?.id]);
 
   // Filter logic (client-side only for display purposes since API filters)
   // No need for user filter since API handles it
@@ -364,6 +378,21 @@ export const UserActivityLogView: React.FC<UserActivityLogViewProps> = ({
           <div className="py-12 text-center space-y-3">
             <RefreshCw className="w-8 h-8 text-blue-600 animate-spin mx-auto" />
             <p className="text-xs font-bold text-slate-600">Chargement de votre journal d'activité...</p>
+          </div>
+        ) : errorMessage ? (
+          <div className="py-14 px-4 text-center space-y-3 bg-rose-50/60 border border-rose-200 rounded-2xl">
+            <ShieldAlert className="w-10 h-10 text-rose-500 mx-auto" />
+            <h3 className="text-sm font-extrabold text-rose-900">Impossible de charger le journal</h3>
+            <p className="text-xs text-rose-700 max-w-md mx-auto">{errorMessage}</p>
+            <div className="pt-1">
+              <button
+                onClick={loadData}
+                className="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold transition-all shadow-sm inline-flex items-center space-x-1.5"
+              >
+                <RefreshCw className="w-3.5 h-3.5" />
+                <span>Réessayer</span>
+              </button>
+            </div>
           </div>
         ) : activities.length === 0 ? (
           <div className="py-16 text-center space-y-3">

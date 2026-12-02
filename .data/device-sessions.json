@@ -81,20 +81,20 @@
       "userId": "e654c417-5c48-4881-874c-45637c85ce2f"
     },
     {
-      "sessionId": "38a9368e-7f91-4937-af32-43e3b7204050",
-      "userId": "e654c417-5c48-4881-874c-45637c85ce2f",
+      "createdAt": "2026-12-02T18:12:34.297Z",
       "deviceId": "0b357046-cdaa-44a9-937c-22b74b8001fb",
       "deviceName": "Chrome sur Windows",
-      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "expiresAt": "2027-03-02T18:13:55.248Z",
       "ipAddress": "129.0.211.237",
-      "tokenHash": "a7b84f074be229aaba8db6d380cfdbba49ab1bc70e7f641eec0f540eba730169",
-      "previousTokenHash": null,
-      "rotatedAt": "2026-12-02T18:12:34.297Z",
-      "createdAt": "2026-12-02T18:12:34.297Z",
-      "lastActiveAt": "2026-12-02T18:13:08.087Z",
-      "expiresAt": "2027-03-02T18:13:08.087Z",
+      "lastActiveAt": "2026-12-02T18:13:55.248Z",
       "persistent": true,
-      "revokedAt": null
+      "previousTokenHash": null,
+      "revokedAt": null,
+      "rotatedAt": "2026-12-02T18:12:34.297Z",
+      "sessionId": "38a9368e-7f91-4937-af32-43e3b7204050",
+      "tokenHash": "a7b84f074be229aaba8db6d380cfdbba49ab1bc70e7f641eec0f540eba730169",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "userId": "e654c417-5c48-4881-874c-45637c85ce2f"
     }
   ],
   "71604342-0a6e-483a-8b4c-0a5ce3d6f3af": [
@@ -131,6 +131,24 @@
       "expiresAt": "2027-02-17T07:45:54.006Z",
       "persistent": true,
       "revokedAt": null
+    }
+  ],
+  "d36ec7b8-9511-46ff-83ba-8209a72cfe97": [
+    {
+      "createdAt": "2026-11-30T21:48:56.274Z",
+      "deviceId": "9bd5978d-a8c5-4f38-8bb7-5e8ff9a15de2",
+      "deviceName": "Chrome sur Android",
+      "expiresAt": "2027-02-28T21:48:56.274Z",
+      "ipAddress": "162.35.160.164",
+      "lastActiveAt": "2026-11-30T21:48:56.274Z",
+      "persistent": true,
+      "previousTokenHash": null,
+      "revokedAt": null,
+      "rotatedAt": "2026-11-30T21:48:56.274Z",
+      "sessionId": "c4223fad-7ef6-4f71-bafc-1a52978e81c8",
+      "tokenHash": "8893fcf1d8bf3d2e35e84886375fcd4bcf4edde4d5dbd4463b868ca008aee215",
+      "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Mobile Safari/537.36",
+      "userId": "d36ec7b8-9511-46ff-83ba-8209a72cfe97"
     }
   ]
 }

@@ -107,6 +107,14 @@ export const SuperAdminAuditView: React.FC<SuperAdminAuditViewProps> = ({
     fetchAuditData();
   }, [selectedAdminFilter, selectedActionFilter]);
 
+  useEffect(() => {
+    const onPullRefresh = () => {
+      fetchAuditData();
+    };
+    window.addEventListener("revisio:pull-to-refresh", onPullRefresh);
+    return () => window.removeEventListener("revisio:pull-to-refresh", onPullRefresh);
+  }, [selectedAdminFilter, selectedActionFilter, searchQuery]);
+
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     fetchAuditData();

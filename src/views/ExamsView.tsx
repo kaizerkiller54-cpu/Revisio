@@ -52,8 +52,15 @@ export const ExamsView: React.FC<ExamsViewProps> = ({
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [hasFetched, setHasFetched] = useState(false);
+  const [refreshTick, setRefreshTick] = useState(0);
 
   const debouncedSearch = useDebounce(searchQuery, 300);
+
+  useEffect(() => {
+    const onPullRefresh = () => setRefreshTick((t) => t + 1);
+    window.addEventListener("revisio:pull-to-refresh", onPullRefresh);
+    return () => window.removeEventListener("revisio:pull-to-refresh", onPullRefresh);
+  }, []);
 
   useEffect(() => {
     if (initialFilters) {
@@ -102,7 +109,7 @@ export const ExamsView: React.FC<ExamsViewProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [debouncedSearch, selectedMatiere, selectedSemestre, selectedType, selectedAnnee, page]);
+  }, [debouncedSearch, selectedMatiere, selectedSemestre, selectedType, selectedAnnee, page, refreshTick]);
 
   // Synchronise en temps réel le nombre de téléchargements affiché sur chaque carte
   // lorsque l'utilisateur télécharge une épreuve depuis la vue Épreuves ou la modale PDF
