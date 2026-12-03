@@ -1041,6 +1041,37 @@ export async function getUserActivitiesApi(queryString: string): Promise<UserAct
   return pageData ? { ...EMPTY_ACTIVITY_PAGE, ...pageData } : EMPTY_ACTIVITY_PAGE;
 }
 
+export async function downloadGlobalActivitiesPdfApi(
+  queryString = ""
+): Promise<{ blob: Blob; filename: string }> {
+  const url = queryString
+    ? `/api/activities/export-pdf?${queryString}`
+    : "/api/activities/export-pdf";
+  const res = await fetchWithAuthRetry(url);
+  syncRotatedTokensFromHeaders(res);
+
+  if (!res.ok) {
+    let errMsg = "Impossible de générer le rapport PDF du journal global.";
+    try {
+      const errJson = await res.json();
+      if (errJson?.message) errMsg = errJson.message;
+    } catch {
+      // Ignore JSON parse error
+    }
+    throw new Error(errMsg);
+  }
+
+  const blob = await res.blob();
+  const disposition = res.headers.get("Content-Disposition") ?? "";
+  const match =
+    /filename\*=UTF-8''([^;]+)/i.exec(disposition) ?? /filename="?([^";]+)"?/i.exec(disposition);
+  const dateStr = new Date().toISOString().slice(0, 10);
+  return {
+    blob,
+    filename: match ? decodeURIComponent(match[1]) : `journal_global_activites_isj_${dateStr}.pdf`,
+  };
+}
+
 export async function logUserActivityApi(activityData: {
   actionType: string;
   description: string;

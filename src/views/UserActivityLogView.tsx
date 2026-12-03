@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { UserActivity, User } from "../types";
-import { getUserActivitiesApi } from "../lib/api";
+import { getUserActivitiesApi, downloadGlobalActivitiesPdfApi } from "../lib/api";
 import {
   History,
   Search,
@@ -14,8 +14,10 @@ import {
   RefreshCw,
   FileText,
   Filter,
-    User as UserIcon,
-    FileSpreadsheet,
+  User as UserIcon,
+  FileSpreadsheet,
+  FileDown,
+  Loader2,
   Clock,
   Layers,
   ShieldAlert,
@@ -37,6 +39,8 @@ export const UserActivityLogView: React.FC<UserActivityLogViewProps> = ({
   const [total, setTotal] = useState(0);
   const [counts, setCounts] = useState({ download: 0, submit: 0, moderation: 0 });
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [isExportingPdf, setIsExportingPdf] = useState(false);
+  const [pdfFeedback, setPdfFeedback] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
   const isSuperAdmin = currentUser?.role === "SuperAdministrateur";
 
@@ -108,6 +112,42 @@ export const UserActivityLogView: React.FC<UserActivityLogViewProps> = ({
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+  };
+
+  const handleExportGlobalPDF = async () => {
+    if (!isSuperAdmin || isExportingPdf) return;
+    setIsExportingPdf(true);
+    setPdfFeedback(null);
+    try {
+      const params = new URLSearchParams();
+      const types = CATEGORY_ACTION_TYPES[actionCategory];
+      if (types) params.set("actionTypes", types.join(","));
+      if (actionCategory && actionCategory !== "all") params.set("category", actionCategory);
+      if (searchQuery.trim()) params.set("search", searchQuery.trim());
+
+      const { blob, filename } = await downloadGlobalActivitiesPdfApi(params.toString());
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+
+      setPdfFeedback({
+        type: "success",
+        text: `Rapport PDF téléchargé (${filename})`,
+      });
+      setTimeout(() => setPdfFeedback(null), 4500);
+    } catch (err: any) {
+      setPdfFeedback({
+        type: "error",
+        text: err?.message || "Impossible de générer le rapport PDF du journal global.",
+      });
+    } finally {
+      setIsExportingPdf(false);
+    }
   };
 
   const renderActionBadge = (actionType: string) => {
@@ -209,19 +249,40 @@ export const UserActivityLogView: React.FC<UserActivityLogViewProps> = ({
           </p>
         </div>
 
-        <div className="flex items-center space-x-3 shrink-0 relative z-10">
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0 relative z-10">
           <button
             onClick={loadData}
             disabled={loading}
-            className="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 rounded-2xl text-xs font-bold transition-all flex items-center space-x-2 shadow-sm"
+            className="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 rounded-2xl text-xs font-bold transition-all flex items-center space-x-2 shadow-sm cursor-pointer active:scale-95"
           >
             <RefreshCw className={`w-4 h-4 text-blue-400 ${loading ? "animate-spin" : ""}`} />
             <span>Actualiser</span>
           </button>
 
+          {isSuperAdmin && (
+            <button
+              onClick={handleExportGlobalPDF}
+              disabled={isExportingPdf || loading}
+              title="Télécharger le rapport PDF complet de toutes les actions enregistrées (SuperAdmin uniquement)"
+              className="px-4 py-2.5 bg-white hover:bg-blue-50 text-slate-900 border border-white/80 rounded-2xl text-xs font-extrabold transition-all shadow-lg flex items-center space-x-2 cursor-pointer active:scale-95 disabled:opacity-60"
+            >
+              {isExportingPdf ? (
+                <>
+                  <Loader2 className="w-4 h-4 text-blue-600 animate-spin" />
+                  <span>Génération PDF...</span>
+                </>
+              ) : (
+                <>
+                  <FileDown className="w-4 h-4 text-blue-600" />
+                  <span>Télécharger PDF</span>
+                </>
+              )}
+            </button>
+          )}
+
           <button
             onClick={handleExportCSV}
-            className="px-4 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-2xl text-xs font-extrabold transition-all shadow-lg flex items-center space-x-2"
+            className="px-4 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-2xl text-xs font-extrabold transition-all shadow-lg flex items-center space-x-2 cursor-pointer active:scale-95"
           >
             <FileSpreadsheet className="w-4 h-4 text-blue-100" />
             <span>Exporter CSV</span>
@@ -230,6 +291,31 @@ export const UserActivityLogView: React.FC<UserActivityLogViewProps> = ({
 
         <div className="absolute -bottom-10 -right-10 w-60 h-60 bg-blue-600/20 rounded-full blur-3xl pointer-events-none" />
       </div>
+
+      {pdfFeedback && (
+        <div
+          className={`px-4 py-3 rounded-2xl border text-xs font-bold flex items-center justify-between gap-3 animate-fadeIn ${
+            pdfFeedback.type === "success"
+              ? "bg-emerald-50 border-emerald-200 text-emerald-900"
+              : "bg-rose-50 border-rose-200 text-rose-900"
+          }`}
+        >
+          <div className="flex items-center gap-2">
+            {pdfFeedback.type === "success" ? (
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+            ) : (
+              <XCircle className="w-4 h-4 text-rose-600 shrink-0" />
+            )}
+            <span>{pdfFeedback.text}</span>
+          </div>
+          <button
+            onClick={() => setPdfFeedback(null)}
+            className="text-slate-400 hover:text-slate-700 font-bold px-1.5"
+          >
+            ✕
+          </button>
+        </div>
+      )}
 
       {/* Summary Stats Grid - Only show relevant counts for current user */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">

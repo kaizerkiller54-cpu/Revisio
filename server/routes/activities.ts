@@ -8,6 +8,7 @@ import { authenticateJWT } from "../middlewares/authenticate";
 import { requireRole } from "../middlewares/authorize";
 import { validate } from "../middlewares/validate";
 import { logUserActivity } from "../services/activity.service";
+import { generateGlobalActivityPdfReport } from "../services/activity-pdf.service";
 
 const router = Router();
 
@@ -37,12 +38,93 @@ const listQuerySchema = z.object({
   pageSize: z.coerce.number().int().positive().max(100).optional(),
 });
 
+const exportPdfQuerySchema = z.object({
+  actionType: z.string().max(50).optional(),
+  actionTypes: z.string().max(300).optional(),
+  category: z.string().max(80).optional(),
+  search: z.string().max(200).optional(),
+});
+
 const createSchema = z.object({
   actionType: z.enum(ALLOWED_ACTION_TYPES as [string, ...string[]]),
   description: z.string().min(1, "La description est requise.").max(500, "La description est trop longue."),
   targetId: z.string().uuid().optional(),
   targetTitle: z.string().max(200).optional(),
 });
+
+router.get(
+  "/export-pdf",
+  authenticateJWT,
+  requireRole("SuperAdministrateur"),
+  validate(exportPdfQuerySchema, "query"),
+  asyncHandler(async (req, res) => {
+    const { actionType, actionTypes, category, search } = req.query as z.infer<
+      typeof exportPdfQuerySchema
+    >;
+    const user = req.user!;
+    const where: Prisma.UserActivityWhereInput = {};
+
+    if (actionTypes) {
+      const types = actionTypes
+        .split(",")
+        .map((t) => t.trim())
+        .filter(Boolean);
+      if (types.length) {
+        where.actionType = { in: types };
+      }
+    } else if (actionType && actionType !== "all") {
+      where.actionType = actionType;
+    }
+
+    if (search) {
+      const q = search.toLowerCase();
+      where.AND = [
+        {
+          OR: [
+            { description: { contains: q, mode: "insensitive" } },
+            { userNom: { contains: q, mode: "insensitive" } },
+            { userEmail: { contains: q, mode: "insensitive" } },
+            { actionType: { contains: q, mode: "insensitive" } },
+            { targetTitle: { contains: q, mode: "insensitive" } },
+          ],
+        },
+      ];
+    }
+
+    const rows = await prisma.userActivity.findMany({
+      where,
+      orderBy: { timestamp: "desc" },
+      take: 15000,
+    });
+
+    const pdfBytes = await generateGlobalActivityPdfReport({
+      records: rows,
+      exportedBy: {
+        nom: user.nom,
+        prenom: user.prenom,
+        email: user.email,
+      },
+      filters: {
+        category: category || "all",
+        search: search?.trim() || undefined,
+      },
+    });
+
+    const outBuffer = Buffer.from(pdfBytes);
+    const dateStr = new Date().toISOString().slice(0, 10);
+    const filename = `journal_global_activites_isj_${dateStr}.pdf`;
+
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="${filename}"; filename*=UTF-8''${encodeURIComponent(filename)}`
+    );
+    res.setHeader("Content-Length", String(outBuffer.length));
+    res.setHeader("Cache-Control", "private, no-store");
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.send(outBuffer);
+  })
+);
 
 router.get(
   "/",
