@@ -12,11 +12,28 @@ export function createApp() {
 
   app.disable("x-powered-by");
 
-  // Normalize URL on Vercel serverless when /api function receives path without /api prefix
+  // Normalize URL on Vercel serverless (supports both direct paths and rewritten ?__path=... queries)
   if (process.env.VERCEL) {
     app.use((req, _res, next) => {
-      if (req.url && !req.url.startsWith("/api")) {
-        req.url = `/api${req.url.startsWith("/") ? "" : "/"}${req.url}`;
+      try {
+        const parsed = new URL(req.url || "/", "http://localhost");
+        const rewrittenPath = parsed.searchParams.get("__path");
+        if (
+          rewrittenPath &&
+          rewrittenPath.startsWith("/api/") &&
+          !rewrittenPath.includes("..") &&
+          !/[\r\n\0]/.test(rewrittenPath)
+        ) {
+          parsed.searchParams.delete("__path");
+          const remainingQuery = parsed.searchParams.toString();
+          req.url = remainingQuery ? `${rewrittenPath}?${remainingQuery}` : rewrittenPath;
+        } else if (req.url && !req.url.startsWith("/api")) {
+          req.url = `/api${req.url.startsWith("/") ? "" : "/"}${req.url}`;
+        }
+      } catch {
+        if (req.url && !req.url.startsWith("/api")) {
+          req.url = `/api${req.url.startsWith("/") ? "" : "/"}${req.url}`;
+        }
       }
       next();
     });

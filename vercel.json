@@ -1,17 +1,19 @@
 {
   "version": 2,
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
   "rewrites": [
     {
       "source": "/api/fr/(.*)",
-      "destination": "/api"
+      "destination": "/api?__path=/api/fr/$1"
     },
     {
       "source": "/api/en/(.*)",
-      "destination": "/api"
+      "destination": "/api?__path=/api/en/$1"
     },
     {
       "source": "/api/(.*)",
-      "destination": "/api"
+      "destination": "/api?__path=/api/$1"
     },
     {
       "source": "/fr/(.*)",
@@ -27,4 +29,3 @@
     }
   ]
 }
-
