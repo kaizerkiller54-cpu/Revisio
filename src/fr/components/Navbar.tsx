@@ -346,15 +346,15 @@ export const Navbar: React.FC<NavbarProps> = ({
             : ""
         }`}
       >
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between gap-2 sm:gap-4 lg:grid lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:items-center lg:gap-6 xl:gap-8 h-16">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 xl:px-7">
+          <div className="flex items-center justify-between gap-3 xl:gap-5 2xl:gap-6 h-16">
             {/* Zone 1 : Logo & Contexte d'espace */}
-            <div className="flex items-center gap-2 sm:gap-3 justify-self-start shrink-0 min-w-0">
+            <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
               {activeTab !== "home" && (
                 <button
                   type="button"
                   onClick={handleBack}
-                  className="2xl:hidden h-9 w-9 rounded-xl bg-slate-100/90 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-blue-500/15 hover:text-blue-700 dark:hover:text-blue-300 border border-slate-200/70 dark:border-slate-700/70 flex items-center justify-center shrink-0 transition-colors active:scale-95 cursor-pointer touch-manipulation"
+                  className="xl:hidden h-9 w-9 rounded-xl bg-slate-100/90 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-blue-500/15 hover:text-blue-700 dark:hover:text-blue-300 border border-slate-200/70 dark:border-slate-700/70 flex items-center justify-center shrink-0 transition-colors active:scale-95 cursor-pointer touch-manipulation"
                   title="Page précédente"
                   aria-label="Page précédente"
                 >
@@ -372,15 +372,15 @@ export const Navbar: React.FC<NavbarProps> = ({
 
               <span
                 aria-hidden="true"
-                className="hidden sm:block h-4 w-px bg-slate-200/90 dark:bg-slate-700/80"
+                className="hidden sm:block h-4 w-px bg-slate-200/90 dark:bg-slate-700/80 shrink-0"
               />
 
               {isSuperAdmin ? (
                 <div
-                  className="hidden sm:inline-flex items-center p-0.5 rounded-xl bg-slate-100/80 dark:bg-slate-800/70 border border-slate-200/50 dark:border-slate-700/50 text-[11px] font-semibold select-none"
+                  className="hidden sm:inline-flex items-center p-0.5 rounded-xl bg-slate-100/85 dark:bg-slate-800/75 border border-slate-200/60 dark:border-slate-700/60 text-[11px] font-semibold select-none shrink-0"
                   title="Espace actif · Basculer entre Inge1 FR et Inge1 EN (SuperAdmin)"
                 >
-                  <span className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-700 text-blue-700 dark:text-blue-300 shadow-2xs ring-1 ring-blue-200/60 dark:ring-blue-500/30">
+                  <span className="px-2 py-1 rounded-lg bg-white dark:bg-slate-700 text-blue-700 dark:text-blue-300 shadow-2xs ring-1 ring-blue-200/60 dark:ring-blue-500/30 leading-none">
                     FR
                   </span>
                   <button
@@ -390,14 +390,14 @@ export const Navbar: React.FC<NavbarProps> = ({
                       window.history.pushState(null, "", "/en");
                       window.dispatchEvent(new PopStateEvent("popstate"));
                     }}
-                    className="px-2.5 py-1 rounded-lg text-slate-500 dark:text-slate-400 hover:text-indigo-700 dark:hover:text-indigo-300 transition-colors duration-200 cursor-pointer"
+                    className="px-2 py-1 rounded-lg text-slate-500 dark:text-slate-400 hover:text-indigo-700 dark:hover:text-indigo-300 transition-colors duration-200 cursor-pointer leading-none"
                   >
                     EN
                   </button>
                 </div>
               ) : (
                 <span
-                  className="hidden sm:inline text-xs font-medium text-blue-700/80 dark:text-blue-300/80 whitespace-nowrap select-none"
+                  className="hidden sm:inline text-xs font-medium text-blue-700/80 dark:text-blue-300/80 whitespace-nowrap select-none shrink-0"
                   title={t("space.label")}
                 >
                   Inge1 FR
@@ -405,12 +405,12 @@ export const Navbar: React.FC<NavbarProps> = ({
               )}
             </div>
 
-            {/* Zone 2 : Navigation Principale (Symboles sémantiques & teintes douces) */}
+            {/* Zone 2 : Navigation Principale (Dock soft structuré, centré sans chevauchement) */}
             <nav
               aria-label="Navigation principale"
-              className="hidden lg:flex items-center justify-center justify-self-center w-full min-w-0"
+              className="hidden xl:flex flex-1 min-w-0 items-center justify-center"
             >
-              <div className="flex items-center justify-center gap-0.5 xl:gap-1 2xl:gap-1.5">
+              <div className="inline-flex items-center gap-0.5 2xl:gap-1 p-1 rounded-2xl bg-slate-50/85 dark:bg-slate-800/45 border border-slate-200/65 dark:border-slate-700/55">
                 {primaryAcademicItems.map((item) => {
                   const Icon = item.icon;
                   const active = activeTab === item.id;
@@ -419,12 +419,12 @@ export const Navbar: React.FC<NavbarProps> = ({
                       key={item.id}
                       type="button"
                       onClick={() => handleNavClick(item.id)}
-                      className={`group px-2.5 xl:px-3 2xl:px-3.5 py-2 rounded-xl text-[12.5px] xl:text-[13px] transition-all duration-200 ease-out select-none whitespace-nowrap shrink-0 cursor-pointer flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 ${
-                        active ? item.activeClass : item.hoverClass
+                      className={`group px-2.5 2xl:px-3 py-1.5 rounded-xl text-[12.5px] 2xl:text-[13px] transition-all duration-200 ease-out select-none whitespace-nowrap shrink-0 cursor-pointer flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 ${
+                        active ? `${item.activeClass} shadow-2xs` : item.hoverClass
                       }`}
                     >
                       <Icon
-                        className={`w-3.5 h-3.5 xl:w-4 xl:h-4 shrink-0 transition-colors duration-200 ${
+                        className={`w-3.5 h-3.5 2xl:w-4 2xl:h-4 shrink-0 transition-colors duration-200 ${
                           active ? item.iconActive : item.iconIdle
                         }`}
                         strokeWidth={active ? 2.15 : 1.85}
@@ -438,14 +438,14 @@ export const Navbar: React.FC<NavbarProps> = ({
                   <button
                     type="button"
                     onClick={() => handleNavClick("favorites")}
-                    className={`group px-2.5 xl:px-3 2xl:px-3.5 py-2 rounded-xl text-[12.5px] xl:text-[13px] transition-all duration-200 ease-out select-none whitespace-nowrap shrink-0 cursor-pointer flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/30 ${
+                    className={`group px-2.5 2xl:px-3 py-1.5 rounded-xl text-[12.5px] 2xl:text-[13px] transition-all duration-200 ease-out select-none whitespace-nowrap shrink-0 cursor-pointer flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/30 ${
                       activeTab === "favorites"
-                        ? "bg-amber-50/95 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 ring-1 ring-amber-200/80 dark:ring-amber-400/25 font-semibold"
+                        ? "bg-amber-50/95 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 ring-1 ring-amber-200/80 dark:ring-amber-400/25 shadow-2xs font-semibold"
                         : "text-slate-600 dark:text-slate-300 hover:bg-amber-50/55 dark:hover:bg-amber-500/10 hover:text-amber-800 dark:hover:text-amber-300 font-medium"
                     }`}
                   >
                     <Bookmark
-                      className={`w-3.5 h-3.5 xl:w-4 xl:h-4 shrink-0 transition-colors duration-200 ${
+                      className={`w-3.5 h-3.5 2xl:w-4 2xl:h-4 shrink-0 transition-colors duration-200 ${
                         activeTab === "favorites"
                           ? "text-amber-500 dark:text-amber-300 fill-amber-400/30"
                           : "text-amber-500/85 dark:text-amber-400/80 group-hover:text-amber-600 dark:group-hover:text-amber-300"
@@ -465,7 +465,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   <>
                     <span
                       aria-hidden="true"
-                      className="h-4 w-px bg-slate-200/90 dark:bg-slate-700/80 mx-1 shrink-0"
+                      className="h-4 w-px bg-slate-200/90 dark:bg-slate-700/80 mx-0.5 shrink-0"
                     />
                     <div className="relative shrink-0">
                       <button
@@ -476,14 +476,14 @@ export const Navbar: React.FC<NavbarProps> = ({
                           setUserMenuOpen(false);
                         }}
                         title="Espace Administration & Gouvernance"
-                        className={`group px-2.5 xl:px-3 2xl:px-3.5 py-2 rounded-xl text-[12.5px] xl:text-[13px] transition-all duration-200 ease-out select-none flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/30 ${
+                        className={`group px-2.5 2xl:px-3 py-1.5 rounded-xl text-[12.5px] 2xl:text-[13px] transition-all duration-200 ease-out select-none flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/30 ${
                           isAdminTabActive || adminMenuOpen
-                            ? "bg-teal-50/95 dark:bg-teal-500/15 text-teal-800 dark:text-teal-300 ring-1 ring-teal-200/75 dark:ring-teal-400/25 font-semibold"
+                            ? "bg-teal-50/95 dark:bg-teal-500/15 text-teal-800 dark:text-teal-300 ring-1 ring-teal-200/75 dark:ring-teal-400/25 shadow-2xs font-semibold"
                             : "text-slate-600 dark:text-slate-300 hover:bg-teal-50/55 dark:hover:bg-teal-500/10 hover:text-teal-800 dark:hover:text-teal-300 font-medium"
                         }`}
                       >
                         <ShieldCheck
-                          className={`w-3.5 h-3.5 xl:w-4 xl:h-4 shrink-0 transition-colors duration-200 ${
+                          className={`w-3.5 h-3.5 2xl:w-4 2xl:h-4 shrink-0 transition-colors duration-200 ${
                             isAdminTabActive || adminMenuOpen
                               ? "text-teal-600 dark:text-teal-300"
                               : "text-teal-600/80 dark:text-teal-400/80 group-hover:text-teal-700 dark:group-hover:text-teal-300"
@@ -567,7 +567,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             </nav>
 
             {/* Zone 3 : Utilitaires épurés (Langue, Notifications & Compte) */}
-            <div className="hidden lg:flex items-center justify-self-end shrink-0 gap-2">
+            <div className="hidden xl:flex items-center shrink-0 gap-1.5 2xl:gap-2">
               <button
                 type="button"
                 onClick={handleToggleUiLang}
@@ -592,7 +592,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       setUserMenuOpen(!userMenuOpen);
                       setAdminMenuOpen(false);
                     }}
-                    className={`h-9 pl-1 pr-2.5 rounded-full flex items-center gap-2 transition-all duration-200 select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 ${
+                    className={`h-9 pl-1 pr-2 rounded-full flex items-center gap-2 transition-all duration-200 select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 ${
                       userMenuOpen
                         ? "bg-blue-50/80 dark:bg-slate-800"
                         : "hover:bg-slate-100/80 dark:hover:bg-slate-800/60"
@@ -602,7 +602,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     <div className="w-7 h-7 rounded-full bg-gradient-to-br from-blue-600 to-indigo-600 text-white text-[11px] font-semibold flex items-center justify-center shrink-0 shadow-xs shadow-blue-600/20">
                       {userInitials}
                     </div>
-                    <span className="text-[13px] font-medium text-slate-700 dark:text-slate-200 max-w-[120px] truncate hidden xl:inline">
+                    <span className="text-[13px] font-medium text-slate-700 dark:text-slate-200 max-w-[105px] truncate hidden 2xl:inline">
                       {user.prenom}
                     </span>
                     <ChevronDown
@@ -782,8 +782,17 @@ export const Navbar: React.FC<NavbarProps> = ({
               )}
             </div>
 
-            {/* Mobile & Tablet Actions (< lg): Notifications & Menu Trigger */}
-            <div className="flex items-center lg:hidden gap-1.5 shrink-0">
+            {/* Mobile & Tablet Actions (< xl): Language, Notifications & Menu Trigger */}
+            <div className="flex items-center xl:hidden gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={handleToggleUiLang}
+                title={t("space.languageNotice")}
+                className="hidden sm:inline-flex group h-9 px-2.5 rounded-xl text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-300 hover:bg-blue-50/60 dark:hover:bg-blue-500/10 transition-colors duration-200 select-none items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <Globe className="w-3.5 h-3.5 text-slate-400 group-hover:text-blue-500 transition-colors shrink-0" />
+                <span className="uppercase">{uiLang}</span>
+              </button>
               <NotificationCenter
                 currentUser={user}
                 onNavigateTab={handleNavClick}
@@ -837,12 +846,12 @@ export const Navbar: React.FC<NavbarProps> = ({
       </header>
 
       {/* =====================================================================
-          ADAPTIVE MENU OVERLAY (< lg)
+          ADAPTIVE MENU OVERLAY (< xl)
           - Smartphones (< sm): Soft Bottom-Anchored Sheet
-          - Tablets (sm..lg): Sleek Right-Side Slide-Over Drawer
+          - Tablets & Compact Laptops (sm..xl): Sleek Right-Side Slide-Over Drawer
          ===================================================================== */}
       {mobileMenuOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex flex-col sm:flex-row sm:justify-end">
+        <div className="fixed inset-0 z-50 xl:hidden flex flex-col sm:flex-row sm:justify-end">
           {/* Backdrop */}
           <div
             className="fixed inset-0 bg-slate-950/35 backdrop-blur-xs animate-fadeIn"

@@ -656,7 +656,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                 <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
                 <span>Gouvernance & Analytique • Institut Universitaire Saint Jean</span>
               </div>
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-slate-100 tracking-tight">
+              <h1 className="text-lg sm:text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-slate-100 tracking-tight">
                 Tableau de Bord Administrateur
               </h1>
               <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-2xl">
@@ -746,7 +746,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
               </div>
             </div>
             <div>
-              <div className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-slate-100 tabular-nums">
+              <div className="text-lg sm:text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-slate-100 tabular-nums">
                 {publishedDocsCount}
               </div>
               <p className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
@@ -766,7 +766,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
               </div>
             </div>
             <div>
-              <div className="text-2xl sm:text-3xl font-extrabold text-blue-900 dark:text-blue-300 tabular-nums">
+              <div className="text-lg sm:text-2xl md:text-3xl font-extrabold text-blue-900 dark:text-blue-300 tabular-nums">
                 {totalDownloads}
               </div>
               <p className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
@@ -787,7 +787,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
             </div>
             <div>
               <div className="flex items-baseline gap-1.5 flex-wrap">
-                <span className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-slate-100 tabular-nums">
+                <span className="text-lg sm:text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-slate-100 tabular-nums">
                   {coveredSubjectsCount}/{matieres.length}
                 </span>
                 <span className="text-[11px] sm:text-xs font-bold text-blue-700 dark:text-blue-400">
@@ -820,7 +820,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
               </div>
             </div>
             <div>
-              <div className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-slate-100 tabular-nums">
+              <div className="text-lg sm:text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-slate-100 tabular-nums">
                 {pendingCount}
               </div>
               <p className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
@@ -840,7 +840,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
               </div>
             </div>
             <div>
-              <div className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-slate-100 tabular-nums">
+              <div className="text-lg sm:text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-slate-100 tabular-nums">
                 {totalUsersCount}
               </div>
               <p className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
@@ -862,7 +862,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
               </div>
             </div>
             <div>
-              <div className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-slate-100 tabular-nums">
+              <div className="text-lg sm:text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-slate-100 tabular-nums">
                 {semesterStats.s1Count} <span className="text-slate-400 font-normal text-lg">/</span> {semesterStats.s2Count}
               </div>
               <p className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
@@ -1468,7 +1468,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                         >
                           {activeHoveredTypeData.type}
                         </span>
-                        <span className="text-2xl font-black text-slate-900 dark:text-slate-100 tabular-nums leading-none mt-0.5">
+                        <span className="text-lg sm:text-2xl font-black text-slate-900 dark:text-slate-100 tabular-nums leading-none mt-0.5">
                           {activeHoveredTypeData.count}
                         </span>
                         <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 tabular-nums mt-1">
@@ -1477,7 +1477,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                       </>
                     ) : (
                       <>
-                        <span className="text-2xl font-black text-slate-900 dark:text-slate-100 tabular-nums leading-none">
+                        <span className="text-lg sm:text-2xl font-black text-slate-900 dark:text-slate-100 tabular-nums leading-none">
                           {publishedDocsCount}
                         </span>
                         <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mt-1">
@@ -1959,7 +1959,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
             {/* Cartes de statut des contributions */}
             <div className="grid grid-cols-3 gap-2.5">
               <div className="p-3 rounded-xl bg-amber-50/70 dark:bg-amber-500/10 border border-amber-200/80 dark:border-amber-500/30 text-center">
-                <div className="text-xl font-black text-amber-800 dark:text-amber-300 tabular-nums">
+                <div className="text-base sm:text-xl font-black text-amber-800 dark:text-amber-300 tabular-nums">
                   {pendingCount}
                 </div>
                 <div className="text-[10px] font-bold text-amber-700 dark:text-amber-400 uppercase mt-0.5">
@@ -1968,7 +1968,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
               </div>
 
               <div className="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-500/10 border border-emerald-200/80 dark:border-emerald-500/30 text-center">
-                <div className="text-xl font-black text-emerald-800 dark:text-emerald-300 tabular-nums">
+                <div className="text-base sm:text-xl font-black text-emerald-800 dark:text-emerald-300 tabular-nums">
                   {approvedContribsCount}
                 </div>
                 <div className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 uppercase mt-0.5">
@@ -1977,7 +1977,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
               </div>
 
               <div className="p-3 rounded-xl bg-red-50/70 dark:bg-red-500/10 border border-red-200/80 dark:border-red-500/30 text-center">
-                <div className="text-xl font-black text-red-800 dark:text-red-300 tabular-nums">
+                <div className="text-base sm:text-xl font-black text-red-800 dark:text-red-300 tabular-nums">
                   {rejectedContribsCount}
                 </div>
                 <div className="text-[10px] font-bold text-red-700 dark:text-red-400 uppercase mt-0.5">

@@ -58,6 +58,21 @@ html {
   overscroll-behavior-y: none;
   overscroll-behavior-x: none;
   overscroll-behavior-y: contain;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* Échelle typographique douce pour petits écrans (smartphones) */
+@media (max-width: 639px) {
+  html {
+    font-size: 15px;
+  }
+}
+
+@media (max-width: 390px) {
+  html {
+    font-size: 14px;
+  }
 }
 
 html.dark {

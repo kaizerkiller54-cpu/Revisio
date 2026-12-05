@@ -462,8 +462,8 @@ export const PlanningView: React.FC<PlanningViewProps> = ({
                 <span className="truncate">Organisation & Planning Académique • ING1</span>
               </div>
               <div className="flex items-center space-x-2.5 sm:space-x-3 text-blue-900 dark:text-blue-300">
-                <CalendarIcon className="w-6 h-6 sm:w-7 sm:h-7 shrink-0" />
-                <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-snug">
+                <CalendarIcon className="w-5 h-5 sm:w-7 sm:h-7 shrink-0" />
+                <h1 className="text-lg sm:text-2xl lg:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-snug">
                   Planning des CC & Révisions
                 </h1>
               </div>

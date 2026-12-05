@@ -1173,7 +1173,7 @@ export const EntryGateway: React.FC<EntryGatewayProps> = ({
 
             {/* Titre et fonctionnalités en badges doux */}
             <div className="relative z-10 space-y-1.5">
-              <h2 className="text-lg sm:text-xl font-extrabold text-white tracking-tight leading-snug drop-shadow-sm">
+              <h2 className="text-base sm:text-xl font-extrabold text-white tracking-tight leading-snug drop-shadow-sm">
                 {activeSlide.titleStart}
                 <span className="text-amber-300">{activeSlide.titleHighlight}</span>
               </h2>
@@ -1203,7 +1203,7 @@ export const EntryGateway: React.FC<EntryGatewayProps> = ({
               <div className="flex flex-col items-center justify-center text-center space-y-2">
                 <EntryLogo />
                 <div className="space-y-0.5">
-                  <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                  <h2 className="text-lg sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
                     {mode === "register"
                       ? copy.registerHeading
                       : authStep === "login"

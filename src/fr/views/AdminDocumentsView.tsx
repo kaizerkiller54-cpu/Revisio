@@ -189,7 +189,7 @@ export const AdminDocumentsView: React.FC<AdminDocumentsViewProps> = ({
       {/* Header & Soft Segmented Status Switcher */}
       <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-4 sm:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-xs">
         <div className="space-y-1">
-          <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white flex items-center gap-2.5 tracking-tight">
+          <h1 className="text-lg sm:text-2xl font-extrabold text-slate-900 dark:text-white flex items-center gap-2.5 tracking-tight">
             <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-500/15 border border-blue-100 dark:border-blue-500/25 text-blue-700 dark:text-blue-400 flex items-center justify-center shrink-0">
               <FileCheck className="w-5 h-5" />
             </div>
@@ -315,7 +315,7 @@ export const AdminDocumentsView: React.FC<AdminDocumentsViewProps> = ({
           {pendingList.length === 0 ? (
             <div className="text-center py-14 sm:py-16 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 space-y-2 shadow-sm">
               <CheckCircle2 className="w-12 h-12 text-emerald-600 dark:text-emerald-400 mx-auto" />
-              <h3 className="text-slate-900 dark:text-white font-bold text-lg">Aucune contribution en attente</h3>
+              <h3 className="text-slate-900 dark:text-white font-bold text-base sm:text-lg">Aucune contribution en attente</h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
                 Toutes les épreuves soumises par les étudiants ont été modérées.
               </p>

@@ -106,8 +106,8 @@ export const FavoritesView: React.FC<FavoritesViewProps> = ({
               <Bookmark className="w-3 h-3 fill-blue-700 dark:fill-blue-300" />
               <span>Bibliothèque Personnelle • Niveau 1 Ingénieur</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-slate-100 flex items-center gap-2.5 tracking-tight">
-              <Bookmark className="w-7 h-7 text-blue-700 dark:text-blue-400 shrink-0" />
+            <h1 className="text-lg sm:text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-slate-100 flex items-center gap-2 sm:gap-2.5 tracking-tight">
+              <Bookmark className="w-5 h-5 sm:w-7 sm:h-7 text-blue-700 dark:text-blue-400 shrink-0" />
               <span>Mes Épreuves Favorites</span>
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-2xl">
@@ -148,7 +148,7 @@ export const FavoritesView: React.FC<FavoritesViewProps> = ({
             </div>
 
             <div className="max-w-md mx-auto space-y-2">
-              <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-100">
+              <h2 className="text-base sm:text-xl font-bold text-slate-900 dark:text-slate-100">
                 Aucune épreuve enregistrée dans vos favoris
               </h2>
               <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">

@@ -828,7 +828,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   {userInitials}
                 </div>
                 <div className="min-w-0 space-y-1">
-                  <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white truncate">
+                  <h2 className="text-base sm:text-xl font-bold text-slate-900 dark:text-white truncate">
                     {user.prenom} {user.nom}
                   </h2>
                   <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 flex-wrap">
@@ -2108,7 +2108,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           <div className="space-y-5">
             {/* Compact Mobile Title */}
             <div className="px-1 space-y-1">
-              <h1 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
+              <h1 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight">
                 Paramètres & Préférences
               </h1>
               <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -2379,7 +2379,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               <div className="text-xs font-semibold text-blue-700 dark:text-blue-400">
                 Espace Personnel · ING1
               </div>
-              <h1 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
+              <h1 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight">
                 Paramètres & Préférences
               </h1>
               <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">

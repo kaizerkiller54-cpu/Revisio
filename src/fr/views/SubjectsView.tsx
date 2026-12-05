@@ -72,7 +72,7 @@ function SemestreBlock({
     <section className="space-y-4">
       <Reveal>
         <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-3">
-          <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight flex items-center space-x-3">
+          <h2 className="text-base sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight flex items-center space-x-2.5 sm:space-x-3">
             <span className="w-3 h-3 rounded-full bg-blue-600 shrink-0" />
             <span>{title}</span>
           </h2>
@@ -120,9 +120,9 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
       {/* Header */}
       <Reveal>
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-3xl p-4 sm:p-8 space-y-4 shadow-sm">
-        <div className="flex items-center space-x-3 text-blue-900 dark:text-blue-300">
-          <BookOpen className="w-7 h-7 sm:w-8 sm:h-8 shrink-0" />
-          <h1 className="text-xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
+        <div className="flex items-center space-x-2.5 sm:space-x-3 text-blue-900 dark:text-blue-300">
+          <BookOpen className="w-5 h-5 sm:w-8 sm:h-8 shrink-0" />
+          <h1 className="text-lg sm:text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-white">
             Matières du Niveau 1 Ingénieur
           </h1>
         </div>

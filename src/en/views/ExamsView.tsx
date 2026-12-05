@@ -153,8 +153,8 @@ export const ExamsView: React.FC<ExamsViewProps> = ({
       <Reveal>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-700 pb-4">
         <div>
-          <h1 className="text-xl sm:text-3xl font-extrabold text-slate-900 dark:text-white flex items-center space-x-2">
-            <FileText className="w-6 h-6 sm:w-7 sm:h-7 text-blue-700 shrink-0" />
+          <h1 className="text-lg sm:text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-white flex items-center space-x-2">
+            <FileText className="w-5 h-5 sm:w-7 sm:h-7 text-blue-700 shrink-0" />
             <span>Past Exam Papers Catalog</span>
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">

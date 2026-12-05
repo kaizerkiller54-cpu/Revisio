@@ -239,7 +239,7 @@ export const UserActivityLogView: React.FC<UserActivityLogViewProps> = ({
             <History className="w-3.5 h-3.5" />
             <span>Journal d'Activité Personnel</span>
           </div>
-          <h1 className="text-xl sm:text-3xl font-black tracking-tight text-white">
+          <h1 className="text-lg sm:text-2xl md:text-3xl font-black tracking-tight text-white">
             {isSuperAdmin ? "Historique Global des Actions (SuperAdmin)" : "Mon Historique d'Actions"}
           </h1>
           <p className="text-slate-300 text-xs sm:text-sm leading-relaxed">
@@ -331,7 +331,7 @@ export const UserActivityLogView: React.FC<UserActivityLogViewProps> = ({
             <span className="text-xs font-bold opacity-85">Total</span>
             <Layers className="w-4 h-4 opacity-75" />
           </div>
-          <p className="text-2xl sm:text-3xl font-black">{total}</p>
+          <p className="text-lg sm:text-2xl md:text-3xl font-black">{total}</p>
           <p className="text-[10px] opacity-75 mt-1">Actions enregistrées</p>
         </div>
 
@@ -349,7 +349,7 @@ export const UserActivityLogView: React.FC<UserActivityLogViewProps> = ({
             </span>
             <Download className={`w-4 h-4 ${actionCategory === "download" ? "text-white" : "text-emerald-600 dark:text-emerald-400"}`} />
           </div>
-          <p className={`text-2xl sm:text-3xl font-black ${actionCategory === "download" ? "text-white" : "text-emerald-950 dark:text-white"}`}>
+          <p className={`text-lg sm:text-2xl md:text-3xl font-black ${actionCategory === "download" ? "text-white" : "text-emerald-950 dark:text-white"}`}>
             {counts.download}
           </p>
           <p className={`text-[10px] mt-1 ${actionCategory === "download" ? "text-white/85" : "text-slate-500 dark:text-slate-400"}`}>
@@ -371,7 +371,7 @@ export const UserActivityLogView: React.FC<UserActivityLogViewProps> = ({
             </span>
             <Upload className={`w-4 h-4 ${actionCategory === "submit" ? "text-white" : "text-blue-600 dark:text-blue-400"}`} />
           </div>
-          <p className={`text-2xl sm:text-3xl font-black ${actionCategory === "submit" ? "text-white" : "text-blue-950 dark:text-white"}`}>
+          <p className={`text-lg sm:text-2xl md:text-3xl font-black ${actionCategory === "submit" ? "text-white" : "text-blue-950 dark:text-white"}`}>
             {counts.submit}
           </p>
           <p className={`text-[10px] mt-1 ${actionCategory === "submit" ? "text-white/85" : "text-slate-500 dark:text-slate-400"}`}>
@@ -394,7 +394,7 @@ export const UserActivityLogView: React.FC<UserActivityLogViewProps> = ({
               </span>
               <CheckCircle2 className={`w-4 h-4 ${actionCategory === "moderation" ? "text-white" : "text-amber-600 dark:text-amber-400"}`} />
             </div>
-            <p className={`text-2xl sm:text-3xl font-black ${actionCategory === "moderation" ? "text-white" : "text-amber-950 dark:text-white"}`}>
+            <p className={`text-lg sm:text-2xl md:text-3xl font-black ${actionCategory === "moderation" ? "text-white" : "text-amber-950 dark:text-white"}`}>
               {moderationCount}
             </p>
             <p className={`text-[10px] mt-1 ${actionCategory === "moderation" ? "text-white/85" : "text-slate-500 dark:text-slate-400"}`}>

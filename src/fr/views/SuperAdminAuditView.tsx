@@ -314,7 +314,7 @@ export const SuperAdminAuditView: React.FC<SuperAdminAuditViewProps> = ({
               <ShieldAlert className="w-4 h-4 text-sky-300" />
               <span>Module Super Administrateur</span>
             </div>
-            <h1 className="text-xl sm:text-3xl font-black tracking-tight">
+            <h1 className="text-lg sm:text-2xl md:text-3xl font-black tracking-tight">
               Journal d'Audit & Traçabilité des Admins
             </h1>
             <p className="text-xs sm:text-sm text-sky-200 max-w-2xl leading-relaxed">
@@ -344,7 +344,7 @@ export const SuperAdminAuditView: React.FC<SuperAdminAuditViewProps> = ({
             <p className="text-[10px] sm:text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider leading-tight">
               Admins Actifs
             </p>
-            <p className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tabular-nums">{adminsList.length}</p>
+            <p className="text-lg sm:text-2xl font-black text-slate-900 dark:text-white tabular-nums">{adminsList.length}</p>
           </div>
         </div>
 
@@ -356,7 +356,7 @@ export const SuperAdminAuditView: React.FC<SuperAdminAuditViewProps> = ({
             <p className="text-[10px] sm:text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider leading-tight">
               Actions Tracées
             </p>
-            <p className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tabular-nums">{auditLogs.length}</p>
+            <p className="text-lg sm:text-2xl font-black text-slate-900 dark:text-white tabular-nums">{auditLogs.length}</p>
           </div>
         </div>
 
@@ -368,7 +368,7 @@ export const SuperAdminAuditView: React.FC<SuperAdminAuditViewProps> = ({
             <p className="text-[10px] sm:text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider leading-tight">
               Approbations
             </p>
-            <p className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tabular-nums">
+            <p className="text-lg sm:text-2xl font-black text-slate-900 dark:text-white tabular-nums">
               {auditLogs.filter((l) => l.action === "APPROVE_CONTRIBUTION").length}
             </p>
           </div>
@@ -382,7 +382,7 @@ export const SuperAdminAuditView: React.FC<SuperAdminAuditViewProps> = ({
             <p className="text-[10px] sm:text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider leading-tight">
               Comptes Totaux
             </p>
-            <p className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tabular-nums">{users.length}</p>
+            <p className="text-lg sm:text-2xl font-black text-slate-900 dark:text-white tabular-nums">{users.length}</p>
           </div>
         </div>
       </div>
@@ -668,7 +668,7 @@ export const SuperAdminAuditView: React.FC<SuperAdminAuditViewProps> = ({
                   <span className="text-[11px] sm:text-xs font-bold opacity-85">Tous les comptes</span>
                   <Users className="w-4 h-4 opacity-70 shrink-0" />
                 </div>
-                <p className="text-xl sm:text-2xl font-black tabular-nums">{users.length}</p>
+                <p className="text-lg sm:text-2xl font-black tabular-nums">{users.length}</p>
                 <p className="text-[10px] opacity-75 mt-1 leading-snug">Inscrits dans le système</p>
               </div>
 
@@ -686,7 +686,7 @@ export const SuperAdminAuditView: React.FC<SuperAdminAuditViewProps> = ({
                   </span>
                   <UserIcon className={`w-4 h-4 shrink-0 ${userRoleFilter === "Etudiant" ? "text-blue-100" : "text-blue-600 dark:text-blue-400"}`} />
                 </div>
-                <p className={`text-xl sm:text-2xl font-black tabular-nums ${userRoleFilter === "Etudiant" ? "text-white" : "text-blue-950 dark:text-white"}`}>{studentsCount}</p>
+                <p className={`text-lg sm:text-2xl font-black tabular-nums ${userRoleFilter === "Etudiant" ? "text-white" : "text-blue-950 dark:text-white"}`}>{studentsCount}</p>
                 <p className={`text-[10px] mt-1 leading-snug ${userRoleFilter === "Etudiant" ? "text-blue-100" : "text-slate-500 dark:text-slate-400"}`}>Éligibles pour élévation</p>
               </div>
 
@@ -704,7 +704,7 @@ export const SuperAdminAuditView: React.FC<SuperAdminAuditViewProps> = ({
                   </span>
                   <Shield className={`w-4 h-4 shrink-0 ${userRoleFilter === "Administrateur" ? "text-amber-100" : "text-amber-600 dark:text-amber-400"}`} />
                 </div>
-                <p className={`text-xl sm:text-2xl font-black tabular-nums ${userRoleFilter === "Administrateur" ? "text-white" : "text-amber-950 dark:text-white"}`}>{adminsCount}</p>
+                <p className={`text-lg sm:text-2xl font-black tabular-nums ${userRoleFilter === "Administrateur" ? "text-white" : "text-amber-950 dark:text-white"}`}>{adminsCount}</p>
                 <p className={`text-[10px] mt-1 leading-snug ${userRoleFilter === "Administrateur" ? "text-amber-100" : "text-slate-500 dark:text-slate-400"}`}>Modération & gestion sujets</p>
               </div>
 
@@ -722,7 +722,7 @@ export const SuperAdminAuditView: React.FC<SuperAdminAuditViewProps> = ({
                   </span>
                   <ShieldAlert className={`w-4 h-4 shrink-0 ${userRoleFilter === "SuperAdministrateur" ? "text-sky-100" : "text-sky-600 dark:text-sky-400"}`} />
                 </div>
-                <p className={`text-xl sm:text-2xl font-black tabular-nums ${userRoleFilter === "SuperAdministrateur" ? "text-white" : "text-sky-900 dark:text-white"}`}>{superAdminsCount}</p>
+                <p className={`text-lg sm:text-2xl font-black tabular-nums ${userRoleFilter === "SuperAdministrateur" ? "text-white" : "text-sky-900 dark:text-white"}`}>{superAdminsCount}</p>
                 <p className={`text-[10px] mt-1 leading-snug ${userRoleFilter === "SuperAdministrateur" ? "text-sky-100" : "text-slate-500 dark:text-slate-400"}`}>Supervision & Audit</p>
               </div>
             </div>

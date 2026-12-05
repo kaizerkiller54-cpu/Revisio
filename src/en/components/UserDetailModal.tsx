@@ -189,7 +189,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
               <div className="flex flex-wrap items-center gap-2">
                 <h2
                   id="user-detail-modal-title"
-                  className="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-slate-100 truncate"
+                  className="text-base sm:text-xl font-extrabold text-slate-900 dark:text-slate-100 truncate"
                 >
                   {user.prenom} {user.nom}
                 </h2>

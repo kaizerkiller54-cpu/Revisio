@@ -60,18 +60,18 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                       Inge1 EN
                     </span>
                   </div>
-                  <p className="text-sm text-slate-300 max-w-md leading-relaxed">
+                  <p className="text-xs sm:text-sm text-slate-300 max-w-md leading-relaxed">
                     {t("footer.tagline")}
                   </p>
                 </div>
               </Reveal>
 
               <Reveal delay={0.1}>
-                <div className="space-y-4">
-                  <h4 className="text-white font-extrabold text-sm tracking-widest uppercase">
+                <div className="space-y-3.5 sm:space-y-4">
+                  <h4 className="text-white font-extrabold text-xs sm:text-sm tracking-widest uppercase">
                     Contact Us
                   </h4>
-                  <ul className="space-y-3 text-sm">
+                  <ul className="space-y-2.5 sm:space-y-3 text-xs sm:text-sm">
                     <li>
                       <a
                         href="https://wa.me/237650897459?text=Hello%20Revisio%2C%20I%20am%20contacting%20you%20about%20Inge1%20EN%20past%20papers"
@@ -133,7 +133,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                     href={MAPS_URL}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center space-x-2 px-5 py-2.5 border border-white/40 hover:border-amber-400 hover:text-amber-300 text-sky-200 text-sm font-semibold rounded transition-colors"
+                    className="inline-flex items-center space-x-2 px-4 sm:px-5 py-2 sm:py-2.5 border border-white/40 hover:border-amber-400 hover:text-amber-300 text-sky-200 text-xs sm:text-sm font-semibold rounded transition-colors"
                   >
                     <Navigation className="w-4 h-4" />
                     <span>Campus Map</span>
@@ -142,11 +142,11 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               </Reveal>
 
               <Reveal delay={0.2}>
-                <div className="space-y-4">
-                  <h4 className="text-white font-extrabold text-sm tracking-widest uppercase">
+                <div className="space-y-3.5 sm:space-y-4">
+                  <h4 className="text-white font-extrabold text-xs sm:text-sm tracking-widest uppercase">
                     {t("footer.quickLinks")}
                   </h4>
-                  <ul className="space-y-3 text-sm">
+                  <ul className="space-y-2.5 sm:space-y-3 text-xs sm:text-sm">
                     {usefulLinks.map((l) => (
                       <li key={l.tab}>
                         <button

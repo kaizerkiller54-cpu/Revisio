@@ -460,7 +460,7 @@ export const RegisterView: React.FC<RegisterViewProps> = ({
                   animated={false}
                 />
                 <div className="space-y-0.5">
-                  <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                  <h2 className="text-lg sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
                     Créer votre compte
                   </h2>
                   <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">

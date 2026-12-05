@@ -117,7 +117,7 @@ export const CookieConsent: React.FC<CookieConsentProps> = ({ onDecide, reminder
               <div className="w-14 h-14 rounded-full bg-emerald-100 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 flex items-center justify-center mb-4">
                 <ThumbsUp className="w-7 h-7 text-emerald-600 dark:text-emerald-400" />
               </div>
-              <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
+              <h2 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">
                 Thank you for your preference!
               </h2>
               <p className="mt-2 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">

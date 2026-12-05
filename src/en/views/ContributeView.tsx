@@ -154,9 +154,9 @@ export const ContributeView: React.FC<ContributeViewProps> = ({
       {/* Header */}
       <Reveal>
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-3xl p-4 sm:p-8 space-y-3 shadow-sm">
-        <div className="flex items-center space-x-3 text-blue-900 dark:text-blue-300">
-          <Upload className="w-7 h-7 sm:w-8 sm:h-8 shrink-0" />
-          <h1 className="text-xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
+        <div className="flex items-center space-x-2.5 sm:space-x-3 text-blue-900 dark:text-blue-300">
+          <Upload className="w-5 h-5 sm:w-8 sm:h-8 shrink-0" />
+          <h1 className="text-lg sm:text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-white">
             Soumettre une Ancienne Épreuve
           </h1>
         </div>
