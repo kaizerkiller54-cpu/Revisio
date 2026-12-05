@@ -51,6 +51,7 @@ model User {
   updatedAt DateTime @updatedAt
 
   contributions Contribution[]
+  favoris       Favori[]
 
   @@index([email])
   @@map("users")
@@ -87,6 +88,8 @@ model Document {
   createdAt            DateTime   @default(now())
   updatedAt            DateTime   @updatedAt
 
+  favoris              Favori[]
+
   @@index([matiereId, typeEpreuve, semestre])
   @@index([statut, anneeAcademique])
   @@index([visible, anneeAcademique])
@@ -96,21 +99,21 @@ model Document {
 }
 
 model Contribution {
-  id              String    @id @default(uuid())
-  utilisateurId   String
-  utilisateurNom  String
+  id               String    @id @default(uuid())
+  utilisateurId    String
+  utilisateurNom   String
   utilisateurEmail String
-  utilisateur     User      @relation(fields: [utilisateurId], references: [id])
-  anneeAcademique String
-  matiere         String
-  semestre        Semestre
-  typeEpreuve     TypeEpreuve
-  titre           String?
-  commentaire     String?
-  fichierUrl      String
-  fichierNom      String
-  statut          Statut    @default(En_attente)
-  dateEnvoi       DateTime  @default(now())
+  utilisateur      User      @relation(fields: [utilisateurId], references: [id])
+  anneeAcademique  String
+  matiere          String
+  semestre         Semestre
+  typeEpreuve      TypeEpreuve
+  titre            String?
+  commentaire      String?
+  fichierUrl       String
+  fichierNom       String
+  statut           Statut    @default(En_attente)
+  dateEnvoi        DateTime  @default(now())
 
   document Document?
 
@@ -136,7 +139,7 @@ model UserActivity {
 
 model UserNotification {
   id        String           @id @default(uuid())
-  userId    String // "user-id", "ALL", ou "ADMINS"
+  userId    String // "user-id", "ALL", ou "ADMINS" (strictement limité au schéma courant)
   titre     String
   message   String
   type      NotificationType @default(info)
@@ -173,4 +176,18 @@ model AuditLog {
   date       DateTime @default(now())
 
   @@map("audit_logs")
+}
+
+model Favori {
+  id         String   @id @default(uuid())
+  userId     String
+  documentId String
+  createdAt  DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  document   Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, documentId])
+  @@index([userId])
+  @@index([documentId])
+  @@map("favoris")
 }

@@ -3,14 +3,16 @@ import express from "express";
 import path from "path";
 import type { ViteDevServer } from "vite";
 import { createApp } from "./server/app";
-import { env } from "./server/config/env";
-import { prisma } from "./server/prisma/client";
-import { ensureSearchIndexes } from "./server/services/search.service";
+import { env as envFr } from "./server/fr/config/env";
+import { prisma as prismaFr } from "./server/fr/prisma/client";
+import { prisma as prismaEn } from "./server/en/prisma/client";
+import { ensureSearchIndexes as ensureFrSearchIndexes } from "./server/fr/services/search.service";
+import { ensureSearchIndexes as ensureEnSearchIndexes } from "./server/en/services/search.service";
 
 async function startServer() {
-  ensureSearchIndexes().catch(() => {
-    // La recherche basique reste opérationnelle en cas d'échec.
-  });
+  ensureFrSearchIndexes().catch(() => undefined);
+  ensureEnSearchIndexes().catch(() => undefined);
+
   const app = createApp();
   const httpServer = http.createServer(app);
   let vite: ViteDevServer | undefined;
@@ -21,7 +23,6 @@ async function startServer() {
       server: {
         middlewareMode: true,
         hmr: process.env.DISABLE_HMR === "true" ? false : { server: httpServer },
-        // Autorise l'accès depuis ngrok / réseau local (hosts dynamiques).
         allowedHosts: true,
       },
       appType: "spa",
@@ -30,20 +31,22 @@ async function startServer() {
   } else {
     const distPath = path.join(process.cwd(), "dist");
     app.use(express.static(distPath));
-    app.get("*", (req, res) => {
+    app.get("*", (_req, res) => {
       res.sendFile(path.join(distPath, "index.html"));
     });
   }
 
-  httpServer.listen(env.port, "0.0.0.0", () => {
-    console.log(`🚀 Serveur ISJ démarré avec succès sur http://0.0.0.0:${env.port}`);
+  httpServer.listen(envFr.port, "0.0.0.0", () => {
+    console.log(
+      `🚀 Serveur Revisio ISJ (Inge1 FR [/api/fr] & Inge1 EN [/api/en]) démarré sur http://0.0.0.0:${envFr.port}`
+    );
   });
 
   const shutdown = async () => {
     try {
       if (vite) await vite.close();
       await new Promise<void>((resolve) => httpServer.close(() => resolve()));
-      await prisma.$disconnect();
+      await Promise.all([prismaFr.$disconnect(), prismaEn.$disconnect()]);
     } finally {
       process.exit(0);
     }

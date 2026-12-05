@@ -2,8 +2,24 @@
   "version": 2,
   "rewrites": [
     {
+      "source": "/api/fr/(.*)",
+      "destination": "/api"
+    },
+    {
+      "source": "/api/en/(.*)",
+      "destination": "/api"
+    },
+    {
       "source": "/api/(.*)",
       "destination": "/api"
+    },
+    {
+      "source": "/fr/(.*)",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/en/(.*)",
+      "destination": "/index.html"
     },
     {
       "source": "/((?!api/).*)",
@@ -11,3 +27,4 @@
     }
   ]
 }
+

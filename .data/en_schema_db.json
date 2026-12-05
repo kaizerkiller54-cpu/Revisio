@@ -1,0 +1,124 @@
+{
+  "users": [],
+  "matieres": [
+    {
+      "id": "en-subj-comm101",
+      "nom": "Communication Skills",
+      "code": "COMM101",
+      "semestre": "Semestre_1",
+      "description": "Written and oral communication techniques, executive summaries, and professional engineering presentations."
+    },
+    {
+      "id": "en-subj-math101",
+      "nom": "Linear Algebra",
+      "code": "MATH101",
+      "semestre": "Semestre_1",
+      "description": "Vector spaces, matrices, linear transformations, determinants, eigenvalues, and systems of linear equations."
+    },
+    {
+      "id": "en-subj-math102",
+      "nom": "Mathematical Analysis 1",
+      "code": "MATH102",
+      "semestre": "Semestre_1",
+      "description": "Numerical sequences, differentiation, Taylor expansions, integral calculus, and real function analysis."
+    },
+    {
+      "id": "en-subj-phys101",
+      "nom": "Electrokinetics",
+      "code": "PHYS101",
+      "semestre": "Semestre_1",
+      "description": "Electrical circuits, Kirchhoff's laws, network theorems, transient and sinusoidal AC steady-state regimes."
+    },
+    {
+      "id": "en-subj-lang101",
+      "nom": "Technical English 1",
+      "code": "LANG101",
+      "semestre": "Semestre_1",
+      "description": "Scientific and technical English I, grammar, reading comprehension, and core engineering terminology."
+    },
+    {
+      "id": "en-subj-phys102",
+      "nom": "Physical Measurements & Metrology",
+      "code": "PHYS102",
+      "semestre": "Semestre_1",
+      "description": "Uncertainty calculations, metrology, laboratory instrumentation, and experimental physics practicals."
+    },
+    {
+      "id": "en-subj-phys103",
+      "nom": "Classical Mechanics",
+      "code": "PHYS103",
+      "semestre": "Semestre_1",
+      "description": "Particle and rigid-body mechanics, kinematics, dynamics, work, energy conservation, and statics."
+    },
+    {
+      "id": "en-subj-mtrk101",
+      "nom": "Mechatronics",
+      "code": "MTRK101",
+      "semestre": "Semestre_1",
+      "description": "Integrated mechatronic systems, sensors, actuators, pre-actuators, and industrial automation fundamentals."
+    },
+    {
+      "id": "en-subj-hum201",
+      "nom": "Engineering Ethics & Human Reflection",
+      "code": "HUM201",
+      "semestre": "Semestre_2",
+      "description": "Engineering ethics, critical thinking, corporate social responsibility, and personal leadership development."
+    },
+    {
+      "id": "en-subj-math201",
+      "nom": "Euclidean & Analytic Geometry",
+      "code": "MATH201",
+      "semestre": "Semestre_2",
+      "description": "Euclidean geometry in 3D space, cross products, parametric curves, and differential geometry of surfaces."
+    },
+    {
+      "id": "en-subj-math202",
+      "nom": "Mathematical Analysis 2",
+      "code": "MATH202",
+      "semestre": "Semestre_2",
+      "description": "Infinite series, Fourier series, multivariable integrals, and ordinary differential equations."
+    },
+    {
+      "id": "en-subj-phys201",
+      "nom": "Electrostatics & Magnetostatics",
+      "code": "PHYS201",
+      "semestre": "Semestre_2",
+      "description": "Electrostatic fields and potentials, Gauss's law, magnetic fields, Ampère's law, and electromagnetic induction."
+    },
+    {
+      "id": "en-subj-lang202",
+      "nom": "Technical English 2",
+      "code": "LANG202",
+      "semestre": "Semestre_2",
+      "description": "Scientific and technical English II, public speaking, technical presentations, and engineering report writing."
+    },
+    {
+      "id": "en-subj-chim201",
+      "nom": "General Chemistry",
+      "code": "CHIM201",
+      "semestre": "Semestre_2",
+      "description": "Atomic structure, chemical bonding, chemical thermodynamics, equilibria, and reaction kinetics."
+    },
+    {
+      "id": "en-subj-info201",
+      "nom": "Algorithmics & Data Structures",
+      "code": "INFO201",
+      "semestre": "Semestre_2",
+      "description": "Design of algorithms, fundamental data structures, sorting, searching, recursion, and complexity analysis."
+    },
+    {
+      "id": "en-subj-info202",
+      "nom": "Digital Tools & Software Foundations (IDFOT)",
+      "code": "INFO202",
+      "semestre": "Semestre_2",
+      "description": "Introduction to software development workflows, technological tools, and digital engineering environments."
+    }
+  ],
+  "documents": [],
+  "contributions": [],
+  "user_activities": [],
+  "user_notifications": [],
+  "notification_receipts": [],
+  "audit_logs": [],
+  "favoris": []
+}

@@ -97,6 +97,45 @@ html.dark body {
   animation: isj-view-fade 0.35s ease-out both;
 }
 
+/* ===== Animation ambiante douce (blobs SVG d'arrière-plan) ===== */
+@keyframes isj-blob-drift-1 {
+  0%   { transform: translate3d(0px, 0px, 0) scale(1) rotate(0deg); }
+  33%  { transform: translate3d(28px, -22px, 0) scale(1.06) rotate(4deg); }
+  66%  { transform: translate3d(-18px, 18px, 0) scale(0.96) rotate(-3deg); }
+  100% { transform: translate3d(12px, -10px, 0) scale(1.03) rotate(2deg); }
+}
+
+@keyframes isj-blob-drift-2 {
+  0%   { transform: translate3d(0px, 0px, 0) scale(1) rotate(0deg); }
+  40%  { transform: translate3d(-32px, 24px, 0) scale(1.07) rotate(-5deg); }
+  75%  { transform: translate3d(22px, -16px, 0) scale(0.95) rotate(3deg); }
+  100% { transform: translate3d(-14px, -12px, 0) scale(1.02) rotate(-2deg); }
+}
+
+@keyframes isj-blob-drift-3 {
+  0%   { transform: translate3d(0px, 0px, 0) scale(1) rotate(0deg); }
+  50%  { transform: translate3d(24px, 26px, 0) scale(1.08) rotate(6deg); }
+  100% { transform: translate3d(-20px, -18px, 0) scale(0.94) rotate(-4deg); }
+}
+
+.animate-isj-blob-1 {
+  animation: isj-blob-drift-1 24s ease-in-out infinite alternate;
+  transform-origin: center;
+  transform-box: fill-box;
+}
+
+.animate-isj-blob-2 {
+  animation: isj-blob-drift-2 29s ease-in-out infinite alternate;
+  transform-origin: center;
+  transform-box: fill-box;
+}
+
+.animate-isj-blob-3 {
+  animation: isj-blob-drift-3 34s ease-in-out infinite alternate;
+  transform-origin: center;
+  transform-box: fill-box;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-isj-halo,
   .animate-isj-glow,
@@ -104,7 +143,10 @@ html.dark body {
   .animate-isj-sheen,
   .animate-isj-twinkle,
   .animate-isj-dot,
-  .animate-isj-footer-zoom {
+  .animate-isj-footer-zoom,
+  .animate-isj-blob-1,
+  .animate-isj-blob-2,
+  .animate-isj-blob-3 {
     animation: none;
   }
 
@@ -116,3 +158,23 @@ html.dark body {
     animation: none;
   }
 }
+
+/* ===== Utilitaires Mobile & Ergonomie Tactile ===== */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.pb-safe {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+

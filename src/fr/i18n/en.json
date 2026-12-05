@@ -1,0 +1,78 @@
+{
+  "space": {
+    "badge": "Inge1 FR",
+    "label": "Francophone Space (Inge1 FR)",
+    "shortLabel": "Inge1 FR",
+    "languageNotice": "Changing the display language only updates interface labels. You remain in the Inge1 FR space."
+  },
+  "nav": {
+    "home": "Home",
+    "subjects": "Subjects",
+    "exams": "Past Papers",
+    "planning": "Schedule & CAs",
+    "contribute": "Contribute",
+    "favorites": "Favorites",
+    "admin": "Admin",
+    "adminDashboard": "Overview",
+    "adminModeration": "Moderation & Papers",
+    "superAdminAudit": "Users & Audit",
+    "activityLog": "Activity Log",
+    "settings": "Settings",
+    "login": "Sign in",
+    "register": "Sign up",
+    "logout": "Sign out",
+    "language": "UI Lang",
+    "switchSpace": "Switch space"
+  },
+  "common": {
+    "loading": "Loading ISJ past exam papers...",
+    "loadingSub": "Synchronizing academic database and exam catalog",
+    "refreshing": "Refreshing exam papers and resources...",
+    "submitting": "Uploading your exam paper (analysis & archiving)...",
+    "search": "Search",
+    "reset": "Reset",
+    "view": "Preview",
+    "download": "Download",
+    "downloading": "Downloading...",
+    "close": "Close",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "all": "All",
+    "semester1": "Semester 1",
+    "semester2": "Semester 2"
+  },
+  "home": {
+    "kicker": "Saint Jean University Institute • Inge1 FR",
+    "heroTitle": "The collaborative library of past exam papers",
+    "heroSubtitle": "Browse, preview, and download Continuous Assessments, Final Exams, Resits, Tutorials, and Labs to optimize your study sessions.",
+    "searchPlaceholder": "Search an exam paper, subject (e.g. Analysis 1, CA1...)",
+    "exploreExams": "Explore past papers",
+    "contributeCta": "Submit a paper",
+    "recentTitle": "Recently published papers",
+    "subjectsTitle": "Browse by course unit"
+  },
+  "settings": {
+    "title": "Settings & Preferences",
+    "subtitle": "Customize your profile, appearance, display language, and account security in Inge1 FR.",
+    "profileTab": "Profile & Identity",
+    "appearanceTab": "Appearance & Language",
+    "securityTab": "Security & Devices",
+    "dataTab": "Data & Backup",
+    "supportTab": "Support & ISJ Contact",
+    "uiLanguageTitle": "Interface Display Language",
+    "uiLanguageSubtitle": "Choose the language for menus and buttons. This setting does not change your academic space (Inge1 FR).",
+    "langFr": "Français (FR)",
+    "langEn": "English (EN)",
+    "themeTitle": "Interface Theme",
+    "themeLight": "Light Mode",
+    "themeDark": "Dark Mode",
+    "themeSystem": "System"
+  },
+  "footer": {
+    "tagline": "Academic platform dedicated to Inge1 FR students at Saint Jean University Institute.",
+    "quickLinks": "Quick Navigation",
+    "legal": "Legal Notice & Privacy",
+    "copyright": "Saint Jean University Institute • Inge1 FR Space"
+  }
+}

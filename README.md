@@ -47,59 +47,32 @@ Application web complète pour la gestion et le partage d'épreuves académiques
 
 ---
 
-## 🏗 Architecture
+## 🏛 Architecture Double Espace Isolé (`Inge1 FR` & `Inge1 EN`)
 
-```
-┌─────────────────────────────────────────────────────────────────────┐
-│                        FRONTEND (React 19 + Vite)                   │
-│  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐  ┌───────────┐  │
-│  │   Pages     │  │  Components │  │   Services  │  │   State   │  │
-│  │ (Views)     │  │  (UI Kit)   │  │  (api.ts)   │  │ (Context) │  │
-│  └──────┬──────┘  └──────┬──────┘  └──────┬──────┘  └─────┬─────┘  │
-│         │                │                │                │        │
-│         └────────────────┴────────────────┴────────────────┘        │
-│                          │                                           │
-│                    fetch /api/* (JWT Bearer)                         │
-└──────────────────────────│──────────────────────────────────────────┘
-                           ▼
-┌─────────────────────────────────────────────────────────────────────┐
-│                       BACKEND (Express + TypeScript)                │
-│  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐  ┌───────────┐  │
-│  │   Routes    │  │ Middlewares │  │  Services   │  │   Prisma  │  │
-│  │ (REST API)  │  │ (auth,      │  │ (auth,      │  │  Client   │  │
-│  │             │  │  rate-limit,│  │  storage,   │  │           │  │
-│  │             │  │  validate)  │  │  activity)  │  │           │  │
-│  └──────┬──────┘  └──────┬──────┘  └──────┬──────┘  └─────┬─────┘  │
-│         │                │                │                │        │
-│         └────────────────┴────────────────┴────────────────┘        │
-│                          │                                           │
-│         ┌────────────────┴────────────────┐                         │
-│         ▼                                 ▼                         │
-│  ┌─────────────────────┐         ┌─────────────────────┐          │
-│  │  PostgreSQL (local) │         │    Supabase Auth    │          │
-│  │  via Prisma ORM     │         │  (GoTrue, JWT ES256)│          │
-│  │  Tables: users,     │         │  + Supabase Storage │          │
-│  │  documents,         │         │  (bucket: epreuves) │          │
-│  │  contributions, ... │         │                     │          │
-│  └─────────────────────┘         └─────────────────────┘          │
-└─────────────────────────────────────────────────────────────────────┘
-```
+Revisio opère avec **deux espaces 100 % isolés** partageant uniquement la passerelle d'entrée (`src/entry/`) :
+- **`Inge1 FR`** (`/fr/*`, API `/api/fr/*`, schéma PostgreSQL `"fr"`, préfixe Storage `fr/`, stockage navigateur `revisio_fr_*`) : Espace Francophone par défaut.
+- **`Inge1 EN`** (`/en/*`, API `/api/en/*`, schéma PostgreSQL `"en"`, préfixe Storage `en/`, stockage navigateur `revisio_en_*`) : Espace Anglophone par défaut.
 
-**Flux d'authentification**
-```
-Client                         Backend                        Supabase
-  │                              │                                │
-  ├─ POST /api/auth/login ──────►│                                │
-  │                              ├─ signInWithPassword ─────────►│
-  │                              │◄──────── {access_token,       │
-  │                              │         refresh_token} ───────┤
-  │◄──── {token, refreshToken,  │                                │
-  │      user} ──────────────────┤                                │
-  │                              │                                │
-  ├─ GET /api/... (Bearer JWT)──►│                                │
-  │                              ├─ verifyAccessToken (JWKS) ───►│  (fetch JWKS 1x, cache)
-  │                              │◄──────── payload (sub, role) ──┤
-  │◄──── 200 OK / 401 ───────────┤                                │
+### Règles strictes d'isolation
+1. **Zéro code partagé** entre `src/fr/` et `src/en/` ni entre `server/fr/` et `server/en/` (structures de fichiers strictement identiques).
+2. **Base de données** : Deux schémas PostgreSQL séparés (`fr` et `en`) possédant chacun leurs 9 tables (`users`, `matieres`, `documents`, `contributions`, `user_activities`, `user_notifications`, `notification_receipts`, `audit_logs`, `favoris`). Aucune clé étrangère ni jointure inter-schéma.
+3. **1 e-mail = 1 compte dans UN SEUL espace** : L'attribut `space` (`"fr"` | `"en"`) est inscrit dans `user_metadata` et `app_metadata` Supabase Auth à la création.
+4. **Refus inter-espace (`403 Forbidden`)** : Tout jeton JWT, session d'appareil (`sid`), cookie ou URL de fichier émis pour un espace est systématiquement refusé (`403`) par l'autre espace.
+5. **Internationalisation (`react-i18next`)** : Chaque espace embarque ses dictionnaires `fr.json` et `en.json`. Le sélecteur de langue dans la barre de navigation et les paramètres modifie uniquement la langue d'affichage de l'interface sans jamais changer d'espace.
+
+### Commandes dédiées aux deux espaces
+```bash
+# Migration sans perte de données de public vers le schéma fr + création du schéma en
+npm run prisma:migrate:schemas
+
+# Seed des matières anglophones Inge1 EN (ne touche jamais au schéma fr)
+npm run prisma:seed:en
+
+# Seed de démonstration Inge1 FR (développement local uniquement)
+npm run prisma:seed:fr
+
+# Exécution de la suite automatisée des 6 tests d'isolation FR <-> EN
+npm run test:isolation
 ```
 
 ---

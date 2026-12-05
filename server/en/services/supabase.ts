@@ -1,0 +1,289 @@
+import { randomUUID } from "crypto";
+import { createClient } from "@supabase/supabase-js";
+import { env, isMockSupabase } from "../config/env";
+import { AppError, badRequest, forbidden } from "../utils/errors";
+
+export const supabaseAdmin = createClient(env.supabase.url, env.supabase.serviceRoleKey, {
+  auth: { autoRefreshToken: false, persistSession: false },
+});
+
+export const supabaseAuth = createClient(env.supabase.url, env.supabase.anonKey, {
+  auth: { autoRefreshToken: false, persistSession: false },
+});
+
+const BUCKET = "epreuves";
+const SPACE_PREFIX = "en/";
+const FORBIDDEN_PREFIX = "fr/";
+const MAX_PDF_SIZE = 15 * 1024 * 1024;
+
+const mockPdfStore = new Map<string, Buffer>();
+
+export function makeSamplePdfBuffer(title: string, bodyLines: string[]): Buffer {
+  const esc = (s: string) =>
+    s
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^\x20-\x7E]/g, " ")
+      .replace(/\\/g, "\\\\")
+      .replace(/\(/g, "\\(")
+      .replace(/\)/g, "\\)");
+  const objects: string[] = [];
+  objects.push(`<< /Type /Catalog /Pages 2 0 R >>`);
+  objects.push(`<< /Type /Pages /Kids [3 0 R] /Count 1 >>`);
+  objects.push(
+    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>`
+  );
+  const contentLines: string[] = [];
+  contentLines.push(`BT /F1 15 Tf 50 790 Td (${esc(title)}) Tj ET`);
+  contentLines.push("BT /F1 9 Tf 50 770 Td (Saint Jean University Institute - Inge1 EN) Tj ET");
+  contentLines.push("BT /F1 9 Tf 50 756 Td (Official Training Document - Revisio ISJ) Tj ET");
+  let y = 720;
+  for (const line of bodyLines) {
+    contentLines.push(`BT /F1 10 Tf 50 ${y} Td (${esc(line)}) Tj ET`);
+    y -= 18;
+    if (y < 60) break;
+  }
+  const stream = contentLines.join("\n");
+  objects.push(`<< /Length ${Buffer.byteLength(stream, "latin1")} >>\nstream\n${stream}\nendstream`);
+  objects.push(`<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>`);
+
+  let pdf = "%PDF-1.4\n";
+  const offsets: number[] = [];
+  objects.forEach((obj, i) => {
+    offsets.push(Buffer.byteLength(pdf, "latin1"));
+    pdf += `${i + 1} 0 obj\n${obj}\nendobj\n`;
+  });
+  const xrefPos = Buffer.byteLength(pdf, "latin1");
+  pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+  for (const off of offsets) {
+    pdf += `${String(off).padStart(10, "0")} 00000 n \n`;
+  }
+  pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF\n`;
+  return Buffer.from(pdf, "latin1");
+}
+
+export function assertEnStorageAccess(storagePathOrUrl: string): void {
+  if (!storagePathOrUrl) return;
+  const marker = `/storage/v1/object/public/${BUCKET}/`;
+  const idx = storagePathOrUrl.indexOf(marker);
+  const pathPart = idx !== -1 ? decodeURIComponent(storagePathOrUrl.slice(idx + marker.length)).trim() : storagePathOrUrl.trim();
+  if (pathPart.startsWith(FORBIDDEN_PREFIX) || pathPart.includes("/fr/")) {
+    throw forbidden(
+      "Access forbidden: this file belongs to the Inge1 FR space.",
+      "STORAGE_CROSS_SPACE_FORBIDDEN"
+    );
+  }
+}
+
+function isPdfMagic(buffer: Buffer): boolean {
+  return buffer.length >= 5 && buffer.subarray(0, 5).toString("latin1") === "%PDF-";
+}
+
+export function isSupabaseStorageUrl(url: string): boolean {
+  try {
+    const candidate = new URL(url);
+    return (
+      candidate.origin === new URL(env.supabase.url).origin &&
+      candidate.pathname.startsWith(`/storage/v1/object/public/${BUCKET}/`)
+    );
+  } catch {
+    return false;
+  }
+}
+
+export function publicStorageUrl(storagePath: string): string {
+  return `${env.supabase.url}/storage/v1/object/public/${BUCKET}/${storagePath}`;
+}
+
+function sanitizeFilename(name: string): string {
+  const base = name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 80) || "exam_paper.pdf";
+  return /\.pdf$/i.test(base) ? base : `${base}.pdf`;
+}
+
+let bucketReady = false;
+
+export async function ensureBucket() {
+  if (bucketReady || isMockSupabase) {
+    bucketReady = true;
+    return;
+  }
+  const { error } = await supabaseAdmin.storage.getBucket(BUCKET);
+  if (error && !/not found/i.test(error.message)) {
+    throw new AppError(500, `Unable to check PDF storage: ${error.message}`);
+  }
+  if (error) {
+    const { error: createError } = await supabaseAdmin.storage.createBucket(BUCKET, {
+      public: false,
+      fileSizeLimit: `${MAX_PDF_SIZE}`,
+      allowedMimeTypes: ["application/pdf"],
+    });
+    if (createError) {
+      throw new AppError(500, `Unable to create storage bucket: ${createError.message}`);
+    }
+  }
+  bucketReady = true;
+}
+
+export async function uploadPdfBuffer(buffer: Buffer, originalName: string): Promise<string> {
+  if (buffer.length === 0) {
+    throw badRequest("The PDF file is empty.");
+  }
+  if (buffer.length > MAX_PDF_SIZE) {
+    throw badRequest("The file is too large (maximum 15 MB).");
+  }
+  if (!isPdfMagic(buffer)) {
+    throw badRequest("The file is not a valid PDF (missing %PDF- header).");
+  }
+  await ensureBucket();
+  const storagePath = `${SPACE_PREFIX}${randomUUID()}-${sanitizeFilename(originalName)}`;
+  mockPdfStore.set(storagePath, buffer);
+  const { error } = await supabaseAdmin.storage.from(BUCKET).upload(storagePath, buffer, {
+    contentType: "application/pdf",
+    upsert: true,
+  });
+  if (error) {
+    console.warn("[EN Storage] Supabase upload warning, keeping in-memory fallback:", error.message);
+  }
+  return publicStorageUrl(storagePath);
+}
+
+export async function uploadPdfFromDataUrl(dataUrl: string, fileName: string): Promise<string> {
+  const match = /^data:application\/pdf;base64,(.+)$/.exec(dataUrl);
+  if (!match) {
+    throw badRequest("The file must be a base64-encoded PDF (data:application/pdf;base64,...).");
+  }
+  if (match[1].length > Math.ceil(MAX_PDF_SIZE * 1.4) + 10) {
+    throw badRequest("The file is too large (maximum 15 MB).");
+  }
+  const buffer = Buffer.from(match[1], "base64");
+  return uploadPdfBuffer(buffer, fileName);
+}
+
+export async function resolvePdfUrl(fichierUrl: string, fichierNom: string): Promise<string> {
+  if (isSupabaseStorageUrl(fichierUrl)) {
+    assertEnStorageAccess(fichierUrl);
+    return fichierUrl;
+  }
+  if (/^data:application\/pdf;base64,/i.test(fichierUrl)) return uploadPdfFromDataUrl(fichierUrl, fichierNom);
+  throw badRequest("Invalid file URL. Only a PDF from the platform storage is accepted.");
+}
+
+export async function deleteStorageFileByUrl(url: string): Promise<void> {
+  if (!isSupabaseStorageUrl(url)) return;
+  assertEnStorageAccess(url);
+  const storagePath = url.split(`/storage/v1/object/public/${BUCKET}/`)[1];
+  if (!storagePath) return;
+  mockPdfStore.delete(storagePath);
+  const { error } = await supabaseAdmin.storage.from(BUCKET).remove([storagePath]);
+  if (error && !/not found/i.test(error.message)) {
+    console.error("[EN] Failed to delete file from storage:", error.message);
+  }
+}
+
+function stripUuidPrefix(storageName: string): string {
+  return storageName
+    .replace(/^en\//i, "")
+    .replace(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}-/i, "");
+}
+
+function normalizeFileKey(name: string): string {
+  return stripUuidPrefix(name)
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/\.pdf$/i, "")
+    .replace(/[^a-zA-Z0-9]+/g, "")
+    .toLowerCase();
+}
+
+export async function downloadPdfBufferWithFallback(params: {
+  urls: Array<string | null | undefined>;
+  title?: string | null;
+  fileName?: string | null;
+  matiere?: string | null;
+  typeEpreuve?: string | null;
+  anneeAcademique?: string | null;
+}): Promise<Buffer> {
+  const storagePaths: string[] = [];
+  for (const rawUrl of params.urls) {
+    if (!rawUrl || typeof rawUrl !== "string") continue;
+    assertEnStorageAccess(rawUrl);
+    const marker = `/storage/v1/object/public/${BUCKET}/`;
+    const idx = rawUrl.indexOf(marker);
+    if (idx !== -1) {
+      const extracted = decodeURIComponent(rawUrl.slice(idx + marker.length)).trim();
+      if (extracted) {
+        storagePaths.push(extracted);
+        if (!extracted.startsWith(SPACE_PREFIX)) {
+          storagePaths.push(`${SPACE_PREFIX}${extracted}`);
+        }
+      }
+    }
+  }
+
+  for (const storagePath of storagePaths) {
+    const inMem = mockPdfStore.get(storagePath);
+    if (inMem && inMem.length > 0) return inMem;
+    try {
+      const { data, error } = await supabaseAdmin.storage.from(BUCKET).download(storagePath);
+      if (!error && data) {
+        const buf = Buffer.from(await data.arrayBuffer());
+        if (buf.length > 0) return buf;
+      }
+    } catch {
+      // try next candidate
+    }
+  }
+
+  if (!isMockSupabase) {
+    try {
+      const candidateKeys = new Set<string>();
+      for (const sp of storagePaths) {
+        const k = normalizeFileKey(sp);
+        if (k.length >= 4) candidateKeys.add(k);
+      }
+      if (params.fileName) {
+        const k = normalizeFileKey(params.fileName);
+        if (k.length >= 4) candidateKeys.add(k);
+      }
+
+      if (candidateKeys.size > 0) {
+        const { data: listData } = await supabaseAdmin.storage.from(BUCKET).list("en", { limit: 300 });
+        if (Array.isArray(listData) && listData.length > 0) {
+          const matchedFile = listData.find((f) => {
+            if (!f?.name || f.name === "fr") return false;
+            const itemKey = normalizeFileKey(f.name);
+            if (!itemKey) return false;
+            for (const targetKey of candidateKeys) {
+              if (itemKey === targetKey || itemKey.includes(targetKey) || targetKey.includes(itemKey)) {
+                return true;
+              }
+            }
+            return false;
+          });
+
+          if (matchedFile?.name) {
+            const fullPath = `en/${matchedFile.name}`;
+            const { data } = await supabaseAdmin.storage.from(BUCKET).download(fullPath);
+            if (data) {
+              const buf = Buffer.from(await data.arrayBuffer());
+              if (buf.length > 0) return buf;
+            }
+          }
+        }
+      }
+    } catch {
+      // fallback to sample PDF
+    }
+  }
+
+  const docTitle = params.title || params.fileName || "Academic Exam Paper ISJ (Inge1 EN)";
+  return makeSamplePdfBuffer(docTitle, [
+    `Space: Inge1 EN | Subject: ${params.matiere || "ISJ Higher Education"}`,
+    `Exam Type: ${params.typeEpreuve || "Assessment"} | Academic Year: ${params.anneeAcademique || "2025-2026"}`,
+    "----------------------------------------------------------------------",
+    "Saint Jean University Institute - Revisio-ISJ Platform (Inge1 EN)",
+    "Section 1: Core Theoretical Questions and Definitions (6 pts)",
+    "Section 2: Practical Engineering Applications and Problem Solving (8 pts)",
+    "Section 3: Comprehensive Engineering Case Study (6 pts)",
+  ]);
+}

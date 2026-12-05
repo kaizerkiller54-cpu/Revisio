@@ -30,6 +30,10 @@ services:
         value: 1
       - key: DATABASE_URL
         sync: false
+      - key: DATABASE_URL_FR
+        sync: false
+      - key: DATABASE_URL_EN
+        sync: false
       - key: DIRECT_URL
         sync: false
       - key: SUPABASE_URL
@@ -41,4 +45,8 @@ services:
       - key: SUPABASE_JWT_SECRET
         sync: false
       - key: SUPERADMIN_MASTER_KEY
+        sync: false
+      - key: SUPERADMIN_MASTER_KEY_FR
+        sync: false
+      - key: SUPERADMIN_MASTER_KEY_EN
         sync: false

@@ -1,0 +1,78 @@
+{
+  "space": {
+    "badge": "Inge1 EN",
+    "label": "Espace Anglophone (Inge1 EN)",
+    "shortLabel": "Inge1 EN",
+    "languageNotice": "La langue d'affichage modifie uniquement les textes de l'interface. Vous restez dans l'espace Inge1 EN."
+  },
+  "nav": {
+    "home": "Accueil",
+    "subjects": "Matières",
+    "exams": "Épreuves",
+    "planning": "Planning & CC",
+    "contribute": "Contribuer",
+    "favorites": "Favoris",
+    "admin": "Admin",
+    "adminDashboard": "Vue d'ensemble",
+    "adminModeration": "Modération & Sujets",
+    "superAdminAudit": "Utilisateurs & Audit",
+    "activityLog": "Journal d'activité",
+    "settings": "Paramètres",
+    "login": "Connexion",
+    "register": "S'inscrire",
+    "logout": "Se déconnecter",
+    "language": "Langue UI",
+    "switchSpace": "Changer d'espace"
+  },
+  "common": {
+    "loading": "Chargement des épreuves ISJ Inge1 EN...",
+    "loadingSub": "Synchronisation de la base académique anglophone et du catalogue des examens",
+    "refreshing": "Actualisation des ressources et épreuves...",
+    "submitting": "Transmission de votre épreuve en cours (analyse & archivage)...",
+    "search": "Rechercher",
+    "reset": "Réinitialiser",
+    "view": "Voir",
+    "download": "Télécharger",
+    "downloading": "En cours...",
+    "close": "Fermer",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "delete": "Supprimer",
+    "all": "Tous",
+    "semester1": "Semestre 1",
+    "semester2": "Semestre 2"
+  },
+  "home": {
+    "kicker": "Institut Universitaire Saint Jean • Inge1 EN",
+    "heroTitle": "La bibliothèque collaborative des anciennes épreuves",
+    "heroSubtitle": "Consultez, prévisualisez et téléchargez les sujets de CC, Sessions Normales, Rattrapages, TD et TP pour optimiser vos révisions.",
+    "searchPlaceholder": "Rechercher une épreuve, une matière (ex: Mathematical Analysis 1, CA1...)",
+    "exploreExams": "Explorer les épreuves",
+    "contributeCta": "Déposer un sujet",
+    "recentTitle": "Dernières épreuves publiées",
+    "subjectsTitle": "Parcourir par unité d'enseignement"
+  },
+  "settings": {
+    "title": "Paramètres & Préférences",
+    "subtitle": "Personnalisez votre profil, l'apparence, la langue d'affichage et la sécurité de votre compte Inge1 EN.",
+    "profileTab": "Profil & Identité",
+    "appearanceTab": "Apparence & Langue",
+    "securityTab": "Sécurité & Appareils",
+    "dataTab": "Données & Sauvegarde",
+    "supportTab": "Assistance & Contact ISJ",
+    "uiLanguageTitle": "Langue d'affichage de l'interface",
+    "uiLanguageSubtitle": "Choisissez la langue des menus et boutons. Ce réglage est indépendant de votre espace académique (Inge1 EN).",
+    "langFr": "Français (FR)",
+    "langEn": "English (EN)",
+    "themeTitle": "Thème de l'interface",
+    "themeLight": "Mode Clair",
+    "themeDark": "Mode Sombre",
+    "themeSystem": "Système"
+  },
+  "footer": {
+    "tagline": "Plateforme académique dédiée aux étudiants d'Inge1 EN de l'Institut Universitaire Saint Jean.",
+    "quickLinks": "Navigation rapide",
+    "legal": "Mentions légales & Confidentialité",
+    "copyright": "Institut Universitaire Saint Jean • Espace Inge1 EN"
+  }
+}
